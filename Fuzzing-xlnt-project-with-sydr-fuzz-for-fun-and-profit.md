@@ -184,3 +184,21 @@ According to logs 1000 libfuzzer jobs  exited after 25 minutes and found 5 crash
 
 Good, we have minimized corpus (185 files). Now we could collect code coverage and check security predicates.
 
+## Coverage
+
+_"Never do what they expect"_
+
+― George R.R. Martin, A Song of Ice and Fire
+
+To collect coverage in *lcov* format we could run this command:
+
+    # sydr-fuzz cov-export -- -format=lcov > load.lcov
+![sydr-fuzz-cov](https://user-images.githubusercontent.com/38811376/164764691-331baf41-84a1-4c8a-81ba-ced83c4e7627.png)
+
+After getting .lcov file let's get html report:
+
+    # genhtml -o load-html load.lcov
+![cov-html](https://user-images.githubusercontent.com/38811376/164766148-aa10eea5-1efe-4871-aca2-c3fa59c4040f.png)
+
+Great, now we could see what which parts of code sydr-fuzz has reached. It's time to check security predicates!
+
