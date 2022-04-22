@@ -136,13 +136,13 @@ Before starting sydr-fuzz for fuzzing we have to write simple config in toml for
 exit-on-time = 7200
 
 [sydr]
-args = "-j2 -s 90"
+args = "-s 90"
 target = "/load_sydr @@"
 jobs = 2
 
 [libfuzzer]
 path = "/load_fuzzer"
-args = "-rss_limit_mb=8192 -timeout=10 -jobs=5000 -workers=4 /corpus"
+args = "-rss_limit_mb=8192 -timeout=10 -jobs=1000 -workers=8 /corpus"
 
 [cov]
 target = "/load_cov @@"
@@ -153,7 +153,7 @@ Let's have a brief look at this config file:
 
 *[sydr]* table may contain the following parameters:
 
-**args** is an args string for sydr. Options for log files and input files are set automatically. It is recommended to use -s option for uniform input processing by Sydr. `-j` is for sydr solving threads.
+**args** is an args string for sydr. Options for log files and input files are set automatically. It is recommended to use -s option for uniform input processing by Sydr.
 
 **target** is a command line for target program to run. Instead input file name use `@@`.
 
@@ -163,7 +163,7 @@ Let's have a brief look at this config file:
 
 *[cov]* table contains target run string for code coverage binary.
 
-To sum up, we will start fuzzing with 4 libFuzzer workers, 2 sydr jobs with 2 solving threads per job. Fuzzing process will stop if 2 hours coverage (cov:) will not increase or libFuzzer finds 5000 crashes/oom/timeouts. Okay, let's run docker:
+To sum up, we will start fuzzing with 8 libFuzzer workers and 2 sydr jobs. Fuzzing process will stop if 2 hours coverage (cov:) will not increase or libFuzzer finds 1000 crashes/oom/timeouts. Okay, let's run docker:
 
     $ sudo docker run --privileged --network host -v /etc/localtime:/etc/localtime:ro --rm -it -v $PWD:/fuzz oss-sydr-fuzz-xlnt /bin/bash
 
