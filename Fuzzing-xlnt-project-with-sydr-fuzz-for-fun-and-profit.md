@@ -123,3 +123,56 @@ Before starting fuzzing we should prepare initial corpus. There are often some f
 RUN mkdir /corpus && find /xlnt -name "*.xlsx" | xargs -I {} cp {} /corpus
 ```
 Alright, we have prepared docker container for fuzzing. Now let the fuzzing begins!
+
+## Fuzzing
+
+_"The night is dark and full of terrors."_
+
+― George R.R. Martin, A Song of Ice and Fire
+
+Before starting sydr-fuzz for fuzzing we have to write simple config in toml format. Here below a configuration file [sydr-fuzz.toml](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/sydr-fuzz.toml) for xlnt:
+
+```toml
+exit-on-time = 7200
+
+[sydr]
+args = "-j2 -s 90"
+target = "/load_sydr @@"
+jobs = 2
+
+[libfuzzer]
+path = "/load_fuzzer"
+args = "-rss_limit_mb=8192 -timeout=10 -jobs=5000 -workers=4 /corpus"
+
+[cov]
+target = "/load_cov @@"
+```
+Let's have a brief look at this config file:
+ 
+**exit-on-time** - is an optional parameter takes time in seconds. If during this time (2 hours in our case), the coverage does not increase, fuzzing is automatically terminated.
+
+*[sydr]* table may contain the following parameters:
+
+**args** is an args string for sydr. Options for log files and input files are set automatically. It is recommended to use -s option for uniform input processing by Sydr. `-j` is for sydr solving threads.
+
+**target** is a command line for target program to run. Instead input file name use `@@`.
+
+**jobs** is a number of sydr's to run. Default is 1.
+
+*[libfuzzer]* table contains arguments for libFuzzer.
+
+*[cov]* table contains target run string for code coverage binary.
+
+To sum up, we will start fuzzing with 4 libFuzzer workers, 2 sydr jobs with 2 solving threads per job. Fuzzing process will stop if 2 hours coverage (cov:) will not increase or libFuzzer finds 5000 crashes/oom/timeouts. Okay, let's run docker:
+
+    $ sudo docker run --privileged --network host -v /etc/localtime:/etc/localtime:ro --rm -it -v $PWD:/fuzz oss-sydr-fuzz-xlnt /bin/bash
+
+Change directory to `/fuzz`:
+
+    # cd /fuzz
+
+Run hybrid fuzzing:
+
+    # sydr-fuzz run
+
+
