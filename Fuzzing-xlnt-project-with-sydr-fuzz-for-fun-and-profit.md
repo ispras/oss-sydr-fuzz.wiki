@@ -35,3 +35,91 @@ void load(const std::vector<std::uint8_t> &data);
 ```
 Yes, that's exactly what we need! Function Interprets byte vector data as an XLSX file. So it parses xls file in other words and input function parameters suites well to libFuzzer. Ok, we have a target function, now we need a plan to do:
 
+* Create a fuzz target for libFuzzer. If you don't familiar with libFuzzer, you could look at this [tutorial](https://github.com/google/fuzzing/blob/master/tutorial/libFuzzerTutorial.md).
+* Create a fuzz target for Sydr and code coverage. For this purpose, you just need to add *main* function that reads file and pass it contents to *LLVMFuzzerTestOneInput*.
+* Build three executable binaries for libFuzzer, Sydr and coverage.
+* Prepare corpus.
+
+Xlnt is already added to [oss-sydr-fuzz](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/xlnt). So you just clone this repository and build docker container following the [instructions](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/README.md).
+
+Next I will try to describe the basic concepts how we prepare project for fuzzing in oss-sydr-fuzz. The fuzzing process is executed in docker container for convenience and reproducible. Let's take a look at `Dockerfile` for xlnt:
+
+```DockerFile
+FROM sweetvishnya/ubuntu20.04-sydr-fuzz
+
+MAINTAINER Alexey Vishnyakov
+
+# Clone target from GitHub.
+RUN git clone https://github.com/tfussell/xlnt
+
+WORKDIR xlnt
+
+# Checkout specified commit. It could be updated later.
+RUN git checkout d88c901faa539f9272a81ba0bab72def70ca18d7 && git submodule update --init --recursive
+
+# Copy build script and targets.
+COPY load_fuzzer.cc load_sydr.cc build.sh ./
+
+
+# Build fuzz targets.
+RUN ./build.sh
+
+WORKDIR ..
+# Prepare seed corpus.
+RUN mkdir /corpus && find /xlnt -name "*.xlsx" | xargs -I {} cp {} /corpus
+```
+We use our base image with clang-14 installed. DockerFile contains commands that clone xlnt repository, checkout fixed commit for reproducibility, run build script and prepare seed corpus. Let's take a look a [build.sh](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/build.sh) script. This script builds three executables: libFuzzer, sydr binary and coverage binary. I will not show all script contents here due to its size (66 lines). The main idea is to recompile xlint library with different flags:
+
+```bash
+# libFuzzer
+cmake -D STATIC=ON -D TESTS=OFF \
+    -DCMAKE_CXX_COMPILER=clang++ \
+    -DCMAKE_CXX_FLAGS="-g -fsanitize=fuzzer-no-link,address,bounds,integer,undefined,null,float-divide-by-zero" \
+    ..
+
+# Sydr
+cmake -DSTATIC=ON -D TESTS=OFF \
+    -DCMAKE_CXX_COMPILER=clang++ \
+    -DCMAKE_CXX_FLAGS=-g \
+    ..
+
+# Coverage
+cmake -DSTATIC=ON -D TESTS=OFF \
+    -DCMAKE_CXX_COMPILER=clang++ \
+    -DCMAKE_CXX_FLAGS="-fprofile-instr-generate -fcoverage-mapping" \
+    ..
+```
+
+Now we are ready to look add fuzz target:
+
+```C++
+#include <xlnt/xlnt.hpp>
+#include <libstudxml/parser.hxx>
+
+extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
+    std::vector<uint8_t> v_data(data, data + size);
+    xlnt::workbook excelWorkbook;
+    try
+    {
+        excelWorkbook.load(v_data);
+    }
+    catch (const xlnt::exception& e)
+    {
+        return 0;
+    }
+    catch (const xml::parsing& e)
+    {
+        return 0;
+    }
+    return 0;
+}
+```
+Here we do an obvious operations: create vector and load workbook. Very important thing when you fuzz C++ code: it has exceptions. Some exceptions could be treated as bugs, but some not. Definitely unhandled exceptions from standard library could be considered as a bug. Also, exceptions from libraries that are in internals of your fuzz target could be treated as a bug. This exceptions should be handled by target library itself. But exceptions from our fuzz target we should handle in `LLVMFuzzerTestOneInput` as you could see in xlnt example. You also could look at target for [Sydr and coverage](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/load_sydr.cc).
+
+Before starting fuzzing we should prepare initial corpus. There are often some files inside target repository with need format. We already saw command in `Dockerfile` that creates initial corpus:
+
+```Dockerfile
+# Prepare seed corpus.
+RUN mkdir /corpus && find /xlnt -name "*.xlsx" | xargs -I {} cp {} /corpus
+```
+Alright, we have prepared docker container for fuzzing. Now let the fuzzing begins!
