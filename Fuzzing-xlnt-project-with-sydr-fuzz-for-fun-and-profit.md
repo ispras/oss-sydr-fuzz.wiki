@@ -175,5 +175,5 @@ Run hybrid fuzzing:
 
     # sydr-fuzz run
 
-![start-sydr-fuzz](https://user-images.githubusercontent.com/38811376/164737741-71416321-ff8b-4cbb-83af-15f9ee5f29a3.png)
+![start-sydr-fuzz](https://user-images.githubusercontent.com/38811376/164755013-6153fb88-c021-467b-83b6-e4dda713e001.png)
 At last we started *sydr-fuzz*. Firstly *sydr-fuzz* merges initial corpus directories to it's project corpus directory. Later I tell about sydr-fuzz project directory, but now let's look at logs. After merge step fuzzing was started. We  see pretty-colored libFuzzer logs and it already found a crash! A true segmentation fault, cool!!! Also we could see information about Sydr. `reloads{unique}` shows how many inputs from sydr a usefull for libFuzzer (libFuzzer reloaded this input). Files from all sydr instances are copied to project corpus directory. One file from sydr could be reloaded by many libFuzzer workers, so we  also count unique files among all reloads. Files from all sydr instances are copied to project corpus directory. So one file from sydr could be reloaded by many libFuzzer workers, so we  also count unique files among all reloads. We update reloads statistics by timer to see profit from sydr in real time, but information about generated inputs is updated per sydr execution. Let wait till fuzzing ends and look at logs again.
