@@ -129,7 +129,7 @@ _"The night is dark and full of terrors."_
 
 ― George R.R. Martin, A Song of Ice and Fire
 
-Before starting sydr-fuzz for fuzzing we have to write simple config in toml format. Here below a configuration file [sydr-fuzz.toml](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/sydr-fuzz.toml) for xlnt:
+Before starting sydr-fuzz for fuzzing we have to write simple config in toml format. Here below is a configuration file [sydr-fuzz.toml](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/sydr-fuzz.toml) for xlnt:
 
 ```toml
 exit-on-time = 7200
