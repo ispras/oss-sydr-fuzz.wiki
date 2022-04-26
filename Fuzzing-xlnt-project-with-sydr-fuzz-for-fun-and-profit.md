@@ -14,17 +14,17 @@ _"It is no easy thing to slay a dragon, but it can be done."_
 
 ― George R.R. Martin, A Song of Ice and Fire
 
-The first thing we might want to do is to find a function or a code snippet for fuzzing. For complex projects like (suricata, postgresql, nginx, etc.) it is a hard task: you need a good comprehension of code internals and build system. Fortunately, our project is a library. It has nice API and it is easy to build. 
+The first thing we might want to do is to find a function or a code snippet for fuzzing. For complex projects (like suricata, postgresql, nginx, etc.) it is a hard task: you need a good comprehension of code internals and build system. Fortunately, our project is a library. It has nice API and it is easy to build. 
 
 So, what is [xlnt](https://github.com/tfussell/xlnt)? Xlnt is a modern C++ library for manipulating spreadsheets in memory and reading/writing them from/to XLSX files. Let's look at API. Maybe we could find some function that loads .xlsx file?
 
-In [xlnt.hpp](https://github.com/tfussell/xlnt/blob/master/include/xlnt/xlnt.hpp) header very interesting header is included:
+In [xlnt.hpp](https://github.com/tfussell/xlnt/blob/master/include/xlnt/xlnt.hpp) very interesting header is included:
 
 ```c++
 #include <xlnt/workbook/workbook.hpp>
 ```
 
-In this header there is a bunch of interesting functions that work with xlsx files. I put an eye on this [function](https://github.com/tfussell/xlnt/blob/master/include/xlnt/workbook/workbook.hpp#L530):
+In this header there is a bunch of interesting functions that work with xls files. I put an eye on this [function](https://github.com/tfussell/xlnt/blob/master/include/xlnt/workbook/workbook.hpp#L530):
 
 ```c++
 /// <summary>
@@ -34,7 +34,7 @@ In this header there is a bunch of interesting functions that work with xlsx fil
 void load(const std::vector<std::uint8_t> &data);
 ```
 
-Yes, that's exactly what we need! The function interprets byte vector data as an XLSX file. In other words, it parses xls file and input function parameters suite well for libFuzzer. Ok, we have a target function, now we have a plan to do:
+Yes, that's exactly what we need! The function interprets byte vector data as an XLSX file. In other words, it parses xls file and its  input parameters are well-suited for libFuzzer. Ok, we have a target function, now we have a plan to do:
 
 * Create a fuzz target for libFuzzer. If you aren't familiar with libFuzzer, you may look at this [tutorial](https://github.com/google/fuzzing/blob/master/tutorial/libFuzzerTutorial.md).
 * Create a fuzz target for Sydr and code coverage. For this purpose, you just need to add *main* function that reads file and passes its contents to *LLVMFuzzerTestOneInput*.
