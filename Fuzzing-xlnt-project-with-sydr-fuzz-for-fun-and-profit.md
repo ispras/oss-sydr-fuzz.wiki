@@ -218,30 +218,31 @@ _Tyrion Lannister"_
 
 ― George R.R. Martin, A Song of Ice and Fire
 
-The idea is to use symbolic execution for purposeful search for errors is not new. We use Sydr and sydr-fuzz to directly search for errors after fuzzing process is ended. First, I have to tell you about security predicates in Sydr. In Sydr we use security predicates to find this types of errors:
+The idea of using symbolic execution for purposeful search for errors is not new. We use Sydr and sydr-fuzz to directly search for errors after fuzzing process is ended. First, I have to tell you about security predicates in Sydr. In Sydr we use security predicates to find these types of errors:
 
 * integer overflows
-* out of bounds access
+* out of bounds accesses
+* and more
 
-Integer overflow is a very interesting situation. Sometimes it is normal when you do some hashing computations for example, but sometimes it could lead to very critical bugs like buffer overflows. Also it is hard to understand real buggy integer overflows in binary code. Integer overflow is absolutely valid situation for arithmetic with long numbers. Do deal with such problems we check a subset of arithmetic instructions for integer overflow (we call them sources). When overflow is occurred, we check if overflowed value is used later in :
+Integer overflow is a very interesting situation. Sometimes it is normal when you do some hashing computations for example, but sometimes it may lead to very critical bugs like buffer overflows. Also, it is hard to understand real buggy integer overflows in binary code. Integer overflow is an absolutely valid situation for large number arithmetic. To deal with such problems we check a subset of arithmetic instructions for integer overflow (we call them sources). When overflow is occurred, we check whether overflowed value is used later in:
 
-* function parameter
+* function argument
 * memory address access
 * branch condition
 
-This technique helps us to reduce false positive on Sydr side, but they can still occur. Remember, we built Sydr target with debug info? Sydr uses only binary code for symbolic execution, but we could map found integer overflows on sources code. After we could check if this is true integer overflow, by running libFuzzer target with sanitizers on input from Sydr and matching lines of sanitizer's warnings with securitiy predicates. This is how we struggle with false positives. Now we need somehow insert security predicates check in fuzzing pipeline, here is sydr-fuzz comes to play. Security predicates check is a heavy task, heavier than code exploration. So, we don't need to waste resources. The idea is to check security predicates on well-fuzzed, minimized input corpus.
+This technique helps us to reduce false positives on Sydr side, but they can still occur. Do you remember we built Sydr target with debug info? Sydr uses only binary code for symbolic execution, but we can map found integer overflows to source code. After we can check if this is a true integer overflow by running libFuzzer target with sanitizers on input from Sydr and matching lines of sanitizer's warnings with security predicates. This is how we avoid false positives. Now we need to insert security predicates check in fuzzing pipeline, here is where sydr-fuzz comes to play. Security predicates check is a heavy task, heavier than code exploration. So, we don't need to waste resources. The idea is to check security predicates on well-fuzzed, minimized input corpus.
 
-Ok, it seems to me, I have already told about the idea behind security predicates. Let's run sydr-fuzz! We have already minimized corpus, so just run sydr-fuzz security subcommand in 8 workers:
+Ok, it seems to me, I have already told about the idea behind security predicates. Let's run sydr-fuzz! We have already minimized corpus, so, just run sydr-fuzz security subcommand with 8 workers:
 
     $ sydr-fuzz security --jobs 8
 
 ![security-start](https://user-images.githubusercontent.com/38811376/165288149-42c7dbbd-d3f1-40b0-bb4a-97c499d709e7.png)
 
-We see, after several executions sydr-fuzz found some integer overflows that leads our fuzz target to crash, awesome!
+We see, after several executions sydr-fuzz found some integer overflows that lead our fuzz target to crash, awesome!
 
 ![security-crash](https://user-images.githubusercontent.com/38811376/165288830-0f6ca8da-83c1-4a92-8571-267a5dde08c7.png)
 
-Let's wait awhile sydr-fuzz finish it's work. Wow, after sydr-fuzz security we have are 126 crashes. Too much for me to look at each crash. I want some automatization, `casr` subcommand is exactly what I need!
+Let's wait awhile sydr-fuzz finishes it's work. Wow, after sydr-fuzz security we have 126 crashes. Too much for me to look at each single crash manually. I want some automation, `casr` subcommand is exactly what I need!
 
 ## Crash Triage
 
