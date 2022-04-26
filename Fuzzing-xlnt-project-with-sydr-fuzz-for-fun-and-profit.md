@@ -33,6 +33,7 @@ In this header there is a bunch of interesting functions that work with xlsx fil
 /// </summary>
 void load(const std::vector<std::uint8_t> &data);
 ```
+
 Yes, that's exactly what we need! The function interprets byte vector data as an XLSX file. In other words, it parses xls file and input function parameters suite well for libFuzzer. Ok, we have a target function, now we have a plan to do:
 
 * Create a fuzz target for libFuzzer. If you aren't familiar with libFuzzer, you may look at this [tutorial](https://github.com/google/fuzzing/blob/master/tutorial/libFuzzerTutorial.md).
@@ -67,6 +68,7 @@ WORKDIR ..
 # Prepare seed corpus.
 RUN mkdir /corpus && find /xlnt -name "*.xlsx" | xargs -I {} cp {} /corpus
 ```
+
 We use our base image with clang-14 installed. Dockerfile contains commands that clone xlnt repository, checkout fixed commit for reproducibility, run build script, and prepare seed corpus. Let's take a look at [build.sh](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/build.sh) script. This script builds three executables: libFuzzer, Sydr binary, and coverage binary. I will not show all script contents here due to its size (66 lines). The main idea is to recompile xlnt library with different flags (with sanitizers+libFuzzer, without santizers, with llvm-cov instrumentation):
 
 ```bash
@@ -113,6 +115,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     return 0;
 }
 ```
+
 Here we perform two obvious operations: create vector and load workbook. A very important thing when you fuzz C++ code: it has exceptions. Some exceptions could be treated as bugs, but some not. Definitely unhandled exceptions from standard library could be considered as a bug. Also, exceptions from libraries that are in internals of your fuzz target could be treated as a bug as well. These exceptions should be handled by target library itself. But external (documented) exceptions should be handled in `LLVMFuzzerTestOneInput` as you can see in xlnt example. You may also look at target for [Sydr and coverage](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/load_sydr.cc).
 
 Before starting fuzzing we should prepare initial corpus. There are often some files inside target repository with needed format. We already saw command in `Dockerfile` that creates initial corpus:
@@ -146,6 +149,7 @@ args = "-rss_limit_mb=8192 -timeout=10 -jobs=1000 -workers=8 /corpus"
 [cov]
 target = "/load_cov @@"
 ```
+
 Let's have a brief look at this config file:
  
 **exit-on-time** - is an optional parameter that takes time in seconds. If during this time (2 hours in our case) the coverage does not increase, fuzzing is automatically terminated.
@@ -192,14 +196,16 @@ _"Never do what they expect"_
 
 ― George R.R. Martin, A Song of Ice and Fire
 
-To collect coverage in *lcov* format we could run this command:
+To collect coverage in *lcov* format we run this command:
 
     # sydr-fuzz cov-export -- -format=lcov > load.lcov
+
 ![sydr-fuzz-cov](https://user-images.githubusercontent.com/38811376/164764691-331baf41-84a1-4c8a-81ba-ced83c4e7627.png)
 
 After getting .lcov file let's get html report:
 
     # genhtml -o load-html load.lcov
+
 ![cov-html](https://user-images.githubusercontent.com/38811376/164766148-aa10eea5-1efe-4871-aca2-c3fa59c4040f.png)
 
 Great, now we could see what which parts of code sydr-fuzz has reached. It's time to check security predicates!
@@ -228,9 +234,11 @@ This technique helps us to reduce false positive on Sydr side, but they can stil
 Ok, it seems to me, I have already told about the idea behind security predicates. Let's run sydr-fuzz! We have already minimized corpus, so just run sydr-fuzz security subcommand in 8 workers:
 
     $ sydr-fuzz security --jobs 8
+
 ![security-start](https://user-images.githubusercontent.com/38811376/165288149-42c7dbbd-d3f1-40b0-bb4a-97c499d709e7.png)
 
 We see, after several executions sydr-fuzz found some integer overflows that leads our fuzz target to crash, awesome!
+
 ![security-crash](https://user-images.githubusercontent.com/38811376/165288830-0f6ca8da-83c1-4a92-8571-267a5dde08c7.png)
 
 Let's wait awhile sydr-fuzz finish it's work. Wow, after sydr-fuzz security we have are 126 crashes. Too much for me to look at each crash. I want some automatization, `casr` subcommand is exactly what I need!
