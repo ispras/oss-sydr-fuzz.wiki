@@ -256,17 +256,17 @@ Let's start crash triage using this command:
 
 ![casr](https://user-images.githubusercontent.com/38811376/165292773-3f102ff5-e7c1-4101-ace2-9c244837a197.png)
 
-First, crash reports (.casrep) for each crash are created. We use libFuzzer binary with sanitizers for that. The main component of report is stacktrace. Our crash triaging is based on stacktrace comparation. Next step is deduplication is stacktraces are equal, we consider that crashes are the same. After deduplication phase crash clustering begin. Then crash inputs are copied next to reports and some information is updated. At the last step for each clustered crash input our `caesar` tool is used to get crash report on binary with no sanitizers. It might be useful when analyzing crash to see how it works on executable with no sanitizers.
+First, crash reports (.casrep) for each crash are created. We use libFuzzer binary with sanitizers for that. The main component of report is a stack trace. Our crash triaging is based on stack trace comparison. Next step is a deduplication of equal stack traces (we consider that such crashes are the same). After deduplication phase crash clustering begins. Then crash inputs are copied next to reports and some information is updated. At the last step for each clustered crash input our `caesar` tool is used to get crash report on binary with no sanitizers. It might be useful during crash analysis to see how it works on executable with no sanitizers.
 
 ![casr-clusters](https://user-images.githubusercontent.com/38811376/165295048-ef45d813-f6a9-45ff-8084-fb659ab01a98.png)
 
-Good, here is in casr project directory we 7 different clusters with 12 crashes. In one cluster there are similar crashes. So 7 crashes sounds much better than 126 for manual analysis. Let's look at some crash report, for example. For that I use `casr-cli` tool.
+Good, in casr project directory we see 7 different clusters with 12 crashes. In one cluster there are similar crashes. So, 7 crashes sound much better than 126 for manual analysis. Let's look at some crash report. For that I use `casr-cli` tool.
 
     $ casr-cli ./sydr-fuzz-out/casr/cl5/crash-sydr_2cb2768bb7bd020f982362a74344d8e133d4089e_int_overflow_14_signed.casrep
 
 ![casr-cli](https://user-images.githubusercontent.com/38811376/165297456-e60512ea-3348-4da1-91d1-ffb2fc47f066.png)
 
-So here we see asan report, and part of a source code, were violation occurred. It seems to me, security predicates check help us to find and interesting bug where `std::vector` with very large size is constructed. From my point of view using such crash triage tools could definitely save your time while debugging found crashes.
+So, here we see asan report and part of a source code where violation occurred. It seems to me, security predicates check help us to find an interesting bug where `std::vector` with very large size is constructed. From my point of view using such crash triage tools could definitely save your time while debugging found crashes.
 
 ## Conclusion
 
