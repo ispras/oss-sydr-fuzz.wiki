@@ -113,9 +113,9 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     return 0;
 }
 ```
-Here we do an obvious operations: create vector and load workbook. Very important thing when you fuzz C++ code: it has exceptions. Some exceptions could be treated as bugs, but some not. Definitely unhandled exceptions from standard library could be considered as a bug. Also, exceptions from libraries that are in internals of your fuzz target could be treated as a bug. This exceptions should be handled by target library itself. But exceptions from our fuzz target we should handle in `LLVMFuzzerTestOneInput` as you could see in xlnt example. You also could look at target for [Sydr and coverage](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/load_sydr.cc).
+Here we perform two obvious operations: create vector and load workbook. A very important thing when you fuzz C++ code: it has exceptions. Some exceptions could be treated as bugs, but some not. Definitely unhandled exceptions from standard library could be considered as a bug. Also, exceptions from libraries that are in internals of your fuzz target could be treated as a bug as well. These exceptions should be handled by target library itself. But external (documented) exceptions should be handled in `LLVMFuzzerTestOneInput` as you can see in xlnt example. You may also look at target for [Sydr and coverage](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/load_sydr.cc).
 
-Before starting fuzzing we should prepare initial corpus. There are often some files inside target repository with need format. We already saw command in `Dockerfile` that creates initial corpus:
+Before starting fuzzing we should prepare initial corpus. There are often some files inside target repository with needed format. We already saw command in `Dockerfile` that creates initial corpus:
 
 ```Dockerfile
 # Prepare seed corpus.
