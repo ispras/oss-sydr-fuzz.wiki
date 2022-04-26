@@ -121,7 +121,7 @@ Before starting fuzzing we should prepare initial corpus. There are often some f
 # Prepare seed corpus.
 RUN mkdir /corpus && find /xlnt -name "*.xlsx" | xargs -I {} cp {} /corpus
 ```
-Alright, we have prepared docker container for fuzzing. Now let the fuzzing begins!
+Alright, we have prepared docker container for fuzzing. Now let the fuzzing begin!
 
 ## Fuzzing
 
