@@ -270,8 +270,8 @@ So, here we see asan report and part of a source code where violation occurred. 
 
 ## Conclusion
 
-In this article I tried to shed some light on how we use fuzzing and symbolic execution techniques for analysing open source software. I also want to admit that modern symbolic execution tools (Sydr, Fuzzolic, etc.) could stand side-by-side with fuzzer's making them a lit bit better:). Interesting symbolic execution techniques like security predicates could find novel crashes that might be missed during fuzzing.
-Crash triage is necessary part in code analysis. Without it there is so much pain to look at each crash under gdb. I hope it was interesting to read and you get something new).
+In this article I tried to shed some light on how we use fuzzing and symbolic execution techniques for analyzing open source software. I also want to admit that modern symbolic execution tools (Sydr, [Fuzzolic](https://github.com/season-lab/fuzzolic), etc.) stand side-by-side with fuzzers making them a little bit better :). Interesting symbolic execution techniques like security predicates find novel crashes that might be missed during fuzzing.
+Crash triage is a necessary part in code analysis. Without it there is so much pain to look at each crash under gdb. I hope it was interesting to read and you learned something new).
 
 ***
 
