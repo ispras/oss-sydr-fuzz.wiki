@@ -208,7 +208,7 @@ After getting .lcov file let's get html report:
 
 ![cov-html](https://user-images.githubusercontent.com/38811376/164766148-aa10eea5-1efe-4871-aca2-c3fa59c4040f.png)
 
-Great, now we could see what which parts of code sydr-fuzz has reached. It's time to check security predicates!
+Great, now we can see which parts of code sydr-fuzz has reached. It's time to check security predicates!
 
 ## Security Predicates
 
