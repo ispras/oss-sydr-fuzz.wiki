@@ -35,7 +35,7 @@ void load(const std::vector<std::uint8_t> &data);
 ```
 Yes, that's exactly what we need! The function interprets byte vector data as an XLSX file. In other words, it parses xls file and input function parameters suite well for libFuzzer. Ok, we have a target function, now we have a plan to do:
 
-* Create a fuzz target for libFuzzer. If you aren't familiar with libFuzzer, you could look at this [tutorial](https://github.com/google/fuzzing/blob/master/tutorial/libFuzzerTutorial.md).
+* Create a fuzz target for libFuzzer. If you aren't familiar with libFuzzer, you may look at this [tutorial](https://github.com/google/fuzzing/blob/master/tutorial/libFuzzerTutorial.md).
 * Create a fuzz target for Sydr and code coverage. For this purpose, you just need to add *main* function that reads file and passes its contents to *LLVMFuzzerTestOneInput*.
 * Build three executable binaries for libFuzzer, Sydr, and coverage.
 * Prepare corpus.
