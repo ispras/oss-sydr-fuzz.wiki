@@ -14,7 +14,7 @@ _"It is no easy thing to slay a dragon, but it can be done."_
 
 ― George R.R. Martin, A Song of Ice and Fire
 
-The first thing we might want to do is to find a function or a code snippet for fuzzing. For complex projects like (suricata, postgresql, nginx, etc.) it is a hard task: you need a good comprehension of code int!rnals  and build system. Fortunately, our project is a library. It has nice API and it is easy to build. 
+The first thing we might want to do is to find a function or a code snippet for fuzzing. For complex projects like (suricata, postgresql, nginx, etc.) it is a hard task: you need a good comprehension of code internals  and build system. Fortunately, our project is a library. It has nice API and it is easy to build. 
 
 So, what is [xlnt](https://github.com/tfussell/xlnt)? Xlnt is a modern C++ library for manipulating spreadsheets in memory and reading/writing them from/to XLSX files. Let's look at API maybe we could found some functions, that could load .xlsx file?
 
