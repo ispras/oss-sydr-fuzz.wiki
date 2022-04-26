@@ -175,9 +175,12 @@ Run hybrid fuzzing:
     # sydr-fuzz run
 
 ![start-sydr-fuzz](https://user-images.githubusercontent.com/38811376/164755013-6153fb88-c021-467b-83b6-e4dda713e001.png)
-At last we started *sydr-fuzz*. Firstly *sydr-fuzz* merges initial corpus directories to it's project corpus directory. Let's look at logs. After merge step fuzzing was started. We  see pretty-colored libFuzzer logs and it already found a crash! A true segmentation fault, cool!!! Also we could see information about Sydr. `reloads{unique}` shows how many inputs from sydr a usefull for libFuzzer (libFuzzer reloaded this input). Files from all sydr instances are copied to project corpus directory. One file from sydr could be reloaded by many libFuzzer workers, so we  also count unique files among all reloads. Files from all sydr instances are copied to project corpus directory. So one file from sydr could be reloaded by many libFuzzer workers, so we  also count unique files among all reloads. We update reloads statistics by timer to see profit from sydr in real time, but information about generated inputs is updated per sydr execution. Let wait till fuzzing ends and look at logs again.
+
+At last we started *sydr-fuzz*. Firstly, *sydr-fuzz* merges initial corpus directories to it's project corpus directory. Let's look at logs. After merge step fuzzing was started. We see pretty-colored libFuzzer logs and it has already found a crash! A true segmentation fault, cool!!! Also, we can see information about Sydr. `reloads{unique}` show how many inputs from Sydr are useful for libFuzzer (libFuzzer reloaded these inputs). Files from all Sydr instances are copied to project corpus directory. One file from Sydr could be reloaded by many libFuzzer workers, so, we also count unique files among all reloads. We update reloads statistics by timer to see profit from Sydr in real time, but information about generated inputs is updated per Sydr execution. Let's wait till fuzzing ends and look at logs again.
+
 ![end-sydr-fuzz](https://user-images.githubusercontent.com/38811376/164758535-e0a29771-87f6-4b5c-bda5-7d1e57c28373.png)
-According to logs 1000 libfuzzer jobs  exited after 25 minutes and found 5 crashes (different by data). Sydr was executed 17 times generated 2579 new inputs 26 of them were useful. Before we start collecting coverage and check security predicates, let minimize result corpus:
+
+According to logs 1000 libfuzzer jobs exited after 25 minutes and found 5 crashes (different by data). Sydr was executed 17 times and generated 2579 new inputs (26 of them were useful). Before we start collecting coverage and checking security predicates, let's minimize resulting corpus:
 
     $ sydr-fuzz cmin
 
