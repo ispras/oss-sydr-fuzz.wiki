@@ -40,7 +40,7 @@ Yes, that's exactly what we need! The function interprets byte vector data as an
 * Build three executable binaries for libFuzzer, Sydr, and coverage.
 * Prepare corpus.
 
-Xlnt is already added to [oss-sydr-fuzz](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/xlnt). So you just clone this repository and build docker container following the [instructions](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/README.md).
+Xlnt is already added to [oss-sydr-fuzz](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/xlnt). So, you can just clone this repository and build docker container following the [instructions](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/README.md).
 
 Next I will try to describe the basic concepts how we prepare project for fuzzing in oss-sydr-fuzz. The fuzzing process is executed in docker container for convenience and reproducible. Let's take a look at `Dockerfile` for xlnt:
 
