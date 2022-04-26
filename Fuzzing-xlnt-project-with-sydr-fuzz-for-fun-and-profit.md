@@ -89,7 +89,7 @@ cmake -DSTATIC=ON -D TESTS=OFF \
     ..
 ```
 
-Now we are ready to look add fuzz target:
+Now we are ready to look at the fuzz target:
 
 ```C++
 #include <xlnt/xlnt.hpp>
