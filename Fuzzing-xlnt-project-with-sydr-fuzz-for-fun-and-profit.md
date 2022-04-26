@@ -184,7 +184,7 @@ According to logs 1000 libfuzzer jobs exited after 25 minutes and found 5 crashe
 
     $ sydr-fuzz cmin
 
-Good, we have minimized corpus (185 files). Now we could collect code coverage and check security predicates.
+Good, we have minimized corpus (185 files). Now we can collect code coverage and check security predicates.
 
 ## Coverage
 
