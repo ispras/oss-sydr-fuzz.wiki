@@ -150,7 +150,7 @@ Let's have a brief look at this config file:
  
 **exit-on-time** - is an optional parameter that takes time in seconds. If during this time (2 hours in our case) the coverage does not increase, fuzzing is automatically terminated.
 
-*[sydr]* table may contain the following parameters:
+`[sydr]` table may contain the following parameters:
 
 **args** is an arguments string for Sydr. Options for log files and input files are set automatically. It is recommended to use -s option for uniform input processing by Sydr.
 
@@ -158,11 +158,11 @@ Let's have a brief look at this config file:
 
 **jobs** is a number of Sydr's to run. Default is 1.
 
-*[libfuzzer]* table contains arguments for libFuzzer.
+`[libfuzzer]` table contains arguments for libFuzzer.
 
-*[cov]* table contains target run string for code coverage binary.
+`[cov]` table contains target run string for code coverage binary.
 
-To sum up, we will start fuzzing with 8 libFuzzer workers and 2 sydr jobs. Fuzzing process will stop if 2 hours coverage (cov:) will not increase or libFuzzer finds 1000 crashes/oom/timeouts. Okay, let's run docker:
+To sum up, we will start fuzzing with 8 libFuzzer workers and 2 Sydr jobs. Fuzzing process will stop if coverage (cov:) will not increase for 2 hours or libFuzzer finds 1000 crashes/oom/timeouts. Okay, let's run docker:
 
     $ sudo docker run --privileged --network host -v /etc/localtime:/etc/localtime:ro --rm -it -v $PWD:/fuzz oss-sydr-fuzz-xlnt /bin/bash
 
