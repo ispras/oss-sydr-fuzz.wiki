@@ -67,7 +67,7 @@ WORKDIR ..
 # Prepare seed corpus.
 RUN mkdir /corpus && find /xlnt -name "*.xlsx" | xargs -I {} cp {} /corpus
 ```
-We use our base image with clang-14 installed. Dockerfile contains commands that clone xlnt repository, checkout fixed commit for reproducibility, run build script, and prepare seed corpus. Let's take a look at [build.sh](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/build.sh) script. This script builds three executables: libFuzzer, Sydr binary and coverage binary. I will not show all script contents here due to its size (66 lines). The main idea is to recompile xlnt library with different flags:
+We use our base image with clang-14 installed. Dockerfile contains commands that clone xlnt repository, checkout fixed commit for reproducibility, run build script, and prepare seed corpus. Let's take a look at [build.sh](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/build.sh) script. This script builds three executables: libFuzzer, Sydr binary, and coverage binary. I will not show all script contents here due to its size (66 lines). The main idea is to recompile xlnt library with different flags (with sanitizers+libFuzzer, without santizers, with llvm-cov instrumentation):
 
 ```bash
 # libFuzzer
