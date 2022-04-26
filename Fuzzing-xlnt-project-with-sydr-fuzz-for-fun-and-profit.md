@@ -8,7 +8,7 @@ This article is dedicated to fuzzing open source software. There are many proven
 
 It is a hard task to find a single open source project to show all declared above features at once. For this purpose [xlnt](https://github.com/tfussell/xlnt) project suites very well. So, we are ready to start our journey for the glory of bug finding!
 
-## Preparing fuzz target
+## Preparing Fuzz Target
 
 _"It is no easy thing to slay a dragon, but it can be done."_
 
@@ -233,4 +233,31 @@ We see, after several executions sydr-fuzz found some integer overflows that lea
 
 Let's wait awhile sydr-fuzz finish it's work. Wow, after sydr-fuzz security we have are 126 crashes. Too much for me to look at each crash. I want some automatization, `casr` subcommand is exactly what I need!
 
+## Crash Triage
 
+_"Fear cuts deeper than swords. The man who fears losing has already lost."_
+
+― George R.R. Martin, A Song of Ice and Fire
+
+Let's start crash triage using this command:
+
+    $ sydr-fuzz casr
+
+![casr](https://user-images.githubusercontent.com/38811376/165292773-3f102ff5-e7c1-4101-ace2-9c244837a197.png)
+
+First, crash reports (.casrep) for each crash are created. We use libFuzzer binary with sanitizers for that. The main component of report is stacktrace. Our crash triaging is based on stacktrace comparation. Next step is deduplication is stacktraces are equal, we consider that crashes are the same. After deduplication phase crash clustering begin. Then crash inputs are copied next to reports and some information is updated. At the last step for each clustered crash input our `caesar` tool is used to get crash report on binary with no sanitizers. It might be useful when analyzing crash to see how it works on executable with no sanitizers.
+
+![casr-clusters](https://user-images.githubusercontent.com/38811376/165295048-ef45d813-f6a9-45ff-8084-fb659ab01a98.png)
+
+Good, here is in casr project directory we 7 different clusters with 12 crashes. In one cluster there are similar crashes. So 7 crashes sounds much better than 126 for manual analysis. Let's look at some crash report, for example. For that I use `casr-cli` tool.
+
+    $ casr-cli ./sydr-fuzz-out/casr/cl5/crash-sydr_2cb2768bb7bd020f982362a74344d8e133d4089e_int_overflow_14_signed.casrep
+
+![casr-cli](https://user-images.githubusercontent.com/38811376/165297456-e60512ea-3348-4da1-91d1-ffb2fc47f066.png)
+
+So here we see asan report, and part of a source code, were violation occurred. It seems to me, security predicates check help us to find and interesting bug where `std::vector` with very large size is constructed. From my point of view using such crash triage tools could definitely save your time while debugging found crashes.
+
+## Conclusion
+
+In this article I tried to shed some light on how we use fuzzing and symbolic execution techniques for analysing open source software. I also want to admit that modern symbolic execution tools (Sydr, Fuzzolic, etc.) could stand side-by-side with fuzzer's making them a lit bit better:). Interesting symbolic execution techniques like security predicates could find novel crashes that might be missed during fuzzing.
+Crash triage is necessary part in code analysis. Without it there is so much pain to look at each crash under gdb. I hope it was interesting to read and you get something new).
