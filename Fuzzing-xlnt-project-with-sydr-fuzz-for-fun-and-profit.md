@@ -14,7 +14,7 @@ _"It is no easy thing to slay a dragon, but it can be done."_
 
 ― George R.R. Martin, A Song of Ice and Fire
 
-The first thing we might want to do is to find a function or a code snippet for fuzzing. For complex projects like (suricata, postgresql, nginx, etc.) it is a hard task: you need a good comprehension of code internals  and build system. Fortunately, our project is a library. It has nice API and it is easy to build. 
+The first thing we might want to do is to find a function or a code snippet for fuzzing. For complex projects like (suricata, postgresql, nginx, etc.) it is a hard task: you need a good comprehension of code internals and build system. Fortunately, our project is a library. It has nice API and it is easy to build. 
 
 So, what is [xlnt](https://github.com/tfussell/xlnt)? Xlnt is a modern C++ library for manipulating spreadsheets in memory and reading/writing them from/to XLSX files. Let's look at API. Maybe we could find some function that loads .xlsx file?
 
@@ -35,9 +35,9 @@ void load(const std::vector<std::uint8_t> &data);
 ```
 Yes, that's exactly what we need! The function interprets byte vector data as an XLSX file. In other words, it parses xls file and input function parameters suite well for libFuzzer. Ok, we have a target function, now we have a plan to do:
 
-* Create a fuzz target for libFuzzer. If you don't familiar with libFuzzer, you could look at this [tutorial](https://github.com/google/fuzzing/blob/master/tutorial/libFuzzerTutorial.md).
-* Create a fuzz target for Sydr and code coverage. For this purpose, you just need to add *main* function that reads file and pass it contents to *LLVMFuzzerTestOneInput*.
-* Build three executable binaries for libFuzzer, Sydr and coverage.
+* Create a fuzz target for libFuzzer. If you aren't familiar with libFuzzer, you could look at this [tutorial](https://github.com/google/fuzzing/blob/master/tutorial/libFuzzerTutorial.md).
+* Create a fuzz target for Sydr and code coverage. For this purpose, you just need to add *main* function that reads file and passes its contents to *LLVMFuzzerTestOneInput*.
+* Build three executable binaries for libFuzzer, Sydr, and coverage.
 * Prepare corpus.
 
 Xlnt is already added to [oss-sydr-fuzz](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/xlnt). So you just clone this repository and build docker container following the [instructions](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/README.md).
