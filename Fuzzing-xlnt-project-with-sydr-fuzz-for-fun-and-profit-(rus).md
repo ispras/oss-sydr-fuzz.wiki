@@ -125,7 +125,7 @@ RUN mkdir /corpus && find /xlnt -name "*.xlsx" | xargs -I {} cp {} /corpus
 ```
 Ну чтож, мы уже подготовили контейнер для фаззинга, давайте начинать!
 
-### Фаззинг
+## Фаззинг
 
 _"The night is dark and full of terrors."_
 
