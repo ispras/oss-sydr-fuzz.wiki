@@ -1,3 +1,4 @@
 # Tutorials and User Guides
 
 * [[Fuzzing xlnt project with sydr-fuzz for fun and profit]]
+* [[Fuzzing xlnt project with sydr-fuzz for fun and profit(rus)]]
