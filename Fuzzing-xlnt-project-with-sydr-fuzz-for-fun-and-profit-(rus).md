@@ -186,4 +186,24 @@ target = "/load_cov @@"
 
     $ sydr-fuzz cmin
 
-Отлично, теперь у нас минимизированный корпус из 185 файлов. Теперь можно собирать покрытие и запускать проверку предикатов безопасности. 
+Отлично, теперь у нас минимизированный корпус из 185 файлов. Теперь можно собирать покрытие и запускать проверку предикатов безопасности.
+
+## Сбор покрытия
+
+_"Never do what they expect"_
+
+― George R.R. Martin, A Song of Ice and Fire
+
+Для сбора покрытия в *lcov* формате воспользуемся следующей командой:
+
+    # sydr-fuzz cov-export -- -format=lcov > load.lcov
+
+![sydr-fuzz-cov](https://user-images.githubusercontent.com/38811376/164764691-331baf41-84a1-4c8a-81ba-ced83c4e7627.png)
+
+После получения .lcov файла создаём html отчёт:
+
+    # genhtml -o load-html load.lcov
+
+![cov-html](https://user-images.githubusercontent.com/38811376/164766148-aa10eea5-1efe-4871-aca2-c3fa59c4040f.png)
+
+Отлично, теперь мы можем видеть, какие участки кода удалось покрыть с помощью sydr-fuzz. Самое время приступить к проверке предикатов безопасности.
