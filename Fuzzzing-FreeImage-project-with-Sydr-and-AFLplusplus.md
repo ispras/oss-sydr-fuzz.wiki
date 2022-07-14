@@ -102,10 +102,8 @@ To sum up, we will start fuzzing with 4 and 2 Sydr jobs. Fuzzing process will st
 
 Change directory to `/fuzz:`
 
-   # cd /fuzz
-
-
+    # cd /fuzz
 
 Run hybrid fuzzing:
 
-  # sydr-fuzz -c load_from_memory-afl++.toml run
+    # sydr-fuzz -c load_from_memory-afl++.toml run
