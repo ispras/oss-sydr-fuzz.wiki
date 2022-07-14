@@ -54,3 +54,58 @@ main()
 }
 ```
 Also, to build fuzz target for AFLplusplus we use _afl-clang-fast/afl-clang-fast++_ compiler. This is all the difference. Ok, let's build docker container for FreeImage and start fuzzing at last!
+
+## Fuzzing
+
+_"Sometimes there’s monsters, sometimes there’s money. Rarely both. That’s the life."_
+
+
+― Geralt of Rivia.
+
+Before starting sydr-fuzz for fuzzing we have to write simple config in toml format. Here below is a configuration file _sydr-fuzz.toml_  for FreeImage:
+
+```toml
+exit-on-time = 3600
+
+[sydr]
+args = "-l debug"
+target = "/load_from_memory_sydr @@"
+jobs = 2
+
+[aflplusplus]
+args = "-t 60000 -i /corpus_bmp"
+target = "/load_from_memory_afl"
+jobs = 4
+
+[cov]
+target = "/load_from_memory_cov @@"
+```
+Let's have a brief look at this config file:
+ 
+**exit-on-time** - is an optional parameter that takes time in seconds. If during this time (1 hour in our case) the coverage does not increase, fuzzing is automatically terminated.
+
+`[sydr]` table may contain the following parameters:
+
+**args** is an arguments string for Sydr. Options for log files and input files are set automatically.
+
+**target** is a command line for target program to run. Instead input file name use `@@`.
+
+**jobs** is a number of Sydr's to run. Default is 1.
+
+`[aflplusplus]` table contains arguments for AFLplusplus.
+
+`[cov]` table contains target run string for code coverage binary.
+
+To sum up, we will start fuzzing with 4 and 2 Sydr jobs. Fuzzing process will stop if coverage will not increase for 1 hour. The most important thing is that for running parallel fuzzing with AFLplusplus sydr-fuzz uses smart algorithm to start fuzzing instances fuzzing instances with different additional arguments. This algorithm is based on [recomendations](https://github.com/AFLplusplus/AFLplusplus/blob/stable/docs/fuzzing_in_depth.md#c-using-multiple-cores) given by AFLplusplus developers. Well, let's run docker:
+
+    $ sudo docker run -v /etc/localtime:/etc/localtime:ro --privileged --network host --rm -it -v $PWD:/fuzz oss-sydr-fuzz-freeimage /bin/bash
+
+Change directory to `/fuzz:`
+
+   # cd /fuzz
+
+
+
+Run hybrid fuzzing:
+
+  # sydr-fuzz -c load_from_memory-afl++.toml run
