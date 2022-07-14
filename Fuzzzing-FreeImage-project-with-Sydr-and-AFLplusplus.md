@@ -107,3 +107,5 @@ Change directory to `/fuzz:`
 Run hybrid fuzzing:
 
     # sydr-fuzz -c load_from_memory-afl++.toml run
+![afl-fuzz-start](https://user-images.githubusercontent.com/38811376/179018106-635a0284-5892-439b-b346-ccac8be8c3be.png)
+At last we started _sydr-fuzz_. Firstly, _sydr-fuzz_ copies initial corpus directory to it's project corpus directory and minimize it using _afl-cmin_. After cmin step fuzzing was started. Let's wait until fuzzing is finished.
