@@ -118,3 +118,25 @@ According to log we found 86 crashes. Fuzzing was stopped by exit-on-time (Testi
 Good, we have minimized corpus (2611 files). 
 ![afl-cmin-end](https://user-images.githubusercontent.com/38811376/179241894-ad58e01d-15c2-4c41-892f-ac943da1328d.png)
 Now we can collect code coverage and check security predicates.
+
+## Coverage
+
+_"Jaskier: Actually, I've always wanted to know, do witchers ever retire?_
+
+_Geralt: Yeah, when they slow and get killed."_
+
+
+― Geralt of Rivia.
+
+To collect coverage in lcov format we run this command:
+
+    # sydr-fuzz -c load_from_memory-afl++.toml cov-export -- -format=lcov > load.lcov
+
+![afl-coverage](https://user-images.githubusercontent.com/38811376/179243510-0583d3fc-ea77-4bcf-b626-269ec6108084.png)
+
+After getting .lcov file let's get html report:
+
+    # genhtml -o load-html load.lcov
+![source](https://user-images.githubusercontent.com/38811376/179245530-31d2a079-223f-4fe1-9a84-cb4137d6b3b3.png)
+
+Great, now we can see which parts of code sydr-fuzz has reached. It's time to check security predicates!
