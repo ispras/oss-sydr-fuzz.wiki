@@ -140,3 +140,21 @@ After getting .lcov file let's get html report:
 ![source](https://user-images.githubusercontent.com/38811376/179245530-31d2a079-223f-4fe1-9a84-cb4137d6b3b3.png)
 
 Great, now we can see which parts of code sydr-fuzz has reached. It's time to check security predicates!
+
+## Security Predicates
+
+_"Toss a coin to your witcher_
+
+_O' valley of plenty_
+
+_O' valley of plenty_
+
+_O'_
+
+_Toss a coin to your witcher_
+
+_O' valley of plenty"_
+
+— Jaskier.
+
+The idea behind security predicates shortly described in xlnt [guide](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzing-xlnt-project-with-sydr-fuzz-for-fun-and-profit). Let's check security predicates.
