@@ -109,3 +109,12 @@ Run hybrid fuzzing:
     # sydr-fuzz -c load_from_memory-afl++.toml run
 ![afl-fuzz-start](https://user-images.githubusercontent.com/38811376/179018106-635a0284-5892-439b-b346-ccac8be8c3be.png)
 At last we started _sydr-fuzz_. Firstly, _sydr-fuzz_ copies initial corpus directory to it's project corpus directory and minimize it using _afl-cmin_. After cmin step fuzzing was started. Let's wait until fuzzing is finished.
+![afl-fuzz-end](https://user-images.githubusercontent.com/38811376/179207228-eedcee4e-2ae9-4e96-a23e-0d94543c9e6c.png)
+According to log we found 86 crashes. Fuzzing was stopped by exit-on-time (Testing aborted programmatically). Sydr was executed 1401 times. Before we start collecting coverage and checking security predicates, let's minimize resulting corpus:
+
+    $ sydr-fuzz cmin
+
+![afl-cmin-start](https://user-images.githubusercontent.com/38811376/179241796-e7c9c256-d9c9-4058-adf8-21ae3583f8ab.png)
+Good, we have minimized corpus (2611 files). 
+![afl-cmin-end](https://user-images.githubusercontent.com/38811376/179241894-ad58e01d-15c2-4c41-892f-ac943da1328d.png)
+Now we can collect code coverage and check security predicates.
