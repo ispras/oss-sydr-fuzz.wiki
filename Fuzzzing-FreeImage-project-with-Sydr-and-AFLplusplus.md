@@ -9,7 +9,7 @@ From this article you will learn how to use hybrid fuzzing tool **sydr-fuzz**, t
 Like last time, it is a hard task to find a single open source project to show all declared above features at once. I succeeded to find [FreeImage](https://sourceforge.net/projects/freeimage/) project that suits us perfectly. Let's dive into our fuzzing journey whit Sydr and AFLplusplus!
 
 ## Preparing Fuzz Target
-_If I have to choose between one evil or another, I'd rather not choose at all_
+_"If I have to choose between one evil or another, I'd rather not choose at all"_
 
 ― Geralt of Rivia.
 
