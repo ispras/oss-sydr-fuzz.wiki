@@ -62,23 +62,23 @@ _"Sometimes there’s monsters, sometimes there’s money. Rarely both. That’s
 
 ― Geralt of Rivia.
 
-Before starting sydr-fuzz for fuzzing we have to write simple config in toml format. Here below is a configuration file _sydr-fuzz.toml_  for FreeImage:
+Before starting sydr-fuzz for fuzzing we have to write simple config in toml format. Here below is a configuration file _load_from_memory_tiff-afl++.toml_  for FreeImage:
 
 ```toml
 exit-on-time = 3600
 
 [sydr]
 args = "-l debug"
-target = "/load_from_memory_sydr @@"
-jobs = 2
-
-[aflplusplus]
-args = "-t 60000 -i /corpus_bmp"
-target = "/load_from_memory_afl"
+target = "/load_from_memory_tiff_sydr @@"
 jobs = 4
 
+[aflplusplus]
+target = "/load_from_memory_tiff_afl"
+args = "-t 60000 -i /corpus_tiff"
+jobs = 16
+
 [cov]
-target = "/load_from_memory_cov @@"
+target = "/load_from_memory_tiff_cov @@"
 ```
 Let's have a brief look at this config file:
  
