@@ -117,7 +117,7 @@ According to log we found 394 crashes. Fuzzing was stopped by exit-on-time (Test
 
 ![cmin-start](https://user-images.githubusercontent.com/38811376/179511380-bb4d6fd2-8370-4ed6-97e0-d823a160e57a.png)
 
-Good, we have minimized corpus (2611 files). 
+Good, we have minimized corpus (2526 files). 
 ![cmin-end](https://user-images.githubusercontent.com/38811376/179511406-f4bace74-af4c-4566-8888-fe2dfa10ddfe.png)
 
 Now we can collect code coverage and check security predicates.
@@ -161,4 +161,10 @@ _O' valley of plenty"_
 
 — Jaskier.
 
-The idea behind security predicates shortly described in xlnt [guide](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzing-xlnt-project-with-sydr-fuzz-for-fun-and-profit). Let's check security predicates.
+The idea behind security predicates shortly described in xlnt [guide](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzing-xlnt-project-with-sydr-fuzz-for-fun-and-profit). Let's check security predicates. Well, resulting corpus is still not small. I suggest to check security predicates on subset of inputs (for example 500 inputs) using 32 Sydr jobs.
+
+    $ sydr-fuzz -c load_from_memory_tiff-afl++.toml security --jobs 32 --runs 500
+
+![security-start](https://user-images.githubusercontent.com/38811376/179517326-a01f6306-e06d-4906-9f9f-dd8cebda875a.png)
+
+Let's wait for a while...
