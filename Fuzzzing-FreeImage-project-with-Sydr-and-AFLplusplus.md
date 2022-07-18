@@ -96,7 +96,7 @@ Let's have a brief look at this config file:
 
 `[cov]` table contains target run string for code coverage binary.
 
-To sum up, we will start fuzzing with 4 and 2 Sydr jobs. Fuzzing process will stop if coverage will not increase for 1 hour. The most important thing is that for running parallel fuzzing with AFLplusplus sydr-fuzz uses smart algorithm to start fuzzing instances fuzzing instances with different additional arguments. This algorithm is based on [recomendations](https://github.com/AFLplusplus/AFLplusplus/blob/stable/docs/fuzzing_in_depth.md#c-using-multiple-cores) given by AFLplusplus developers. Well, let's run docker:
+To sum up, we will start fuzzing with 16 AFLplusplus instances and 4 Sydr jobs. Fuzzing process will stop if coverage will not increase for 1 hour. The most important thing is that for running parallel fuzzing with AFLplusplus sydr-fuzz uses smart algorithm to start fuzzing instances fuzzing instances with different additional arguments. This algorithm is based on [recomendations](https://github.com/AFLplusplus/AFLplusplus/blob/stable/docs/fuzzing_in_depth.md#c-using-multiple-cores) given by AFLplusplus developers. Well, let's run docker:
 
     $ sudo docker run -v /etc/localtime:/etc/localtime:ro --privileged --network host --rm -it -v $PWD:/fuzz oss-sydr-fuzz-freeimage /bin/bash
 
@@ -106,17 +106,20 @@ Change directory to `/fuzz:`
 
 Run hybrid fuzzing:
 
-    # sydr-fuzz -c load_from_memory-afl++.toml run
-![afl-fuzz-start](https://user-images.githubusercontent.com/38811376/179018106-635a0284-5892-439b-b346-ccac8be8c3be.png)
+    # sydr-fuzz -c load_from_memory_tiff-afl++.toml run
+![fuzz-start](https://user-images.githubusercontent.com/38811376/179510998-f7ead7a0-5672-4c94-b5f2-c17acbba2d32.png)
 At last we started _sydr-fuzz_. Firstly, _sydr-fuzz_ copies initial corpus directory to it's project corpus directory and minimize it using _afl-cmin_. After cmin step fuzzing was started. Let's wait until fuzzing is finished.
-![afl-fuzz-end](https://user-images.githubusercontent.com/38811376/179207228-eedcee4e-2ae9-4e96-a23e-0d94543c9e6c.png)
-According to log we found 86 crashes. Fuzzing was stopped by exit-on-time (Testing aborted programmatically). Sydr was executed 1401 times. Before we start collecting coverage and checking security predicates, let's minimize resulting corpus:
+![fuzz-end](https://user-images.githubusercontent.com/38811376/179511085-55a2c282-ce55-4f48-8c3d-d3936122b1af.png)
 
-    $ sydr-fuzz cmin
+According to log we found 394 crashes. Fuzzing was stopped by exit-on-time (Testing aborted programmatically). Sydr was executed 613 times. Before we start collecting coverage and checking security predicates, let's minimize resulting corpus:
 
-![afl-cmin-start](https://user-images.githubusercontent.com/38811376/179241796-e7c9c256-d9c9-4058-adf8-21ae3583f8ab.png)
+    $ sydr-fuzz  -c load_from_memory_tiff-afl++.toml cmin
+
+![cmin-start](https://user-images.githubusercontent.com/38811376/179511380-bb4d6fd2-8370-4ed6-97e0-d823a160e57a.png)
+
 Good, we have minimized corpus (2611 files). 
-![afl-cmin-end](https://user-images.githubusercontent.com/38811376/179241894-ad58e01d-15c2-4c41-892f-ac943da1328d.png)
+![cmin-end](https://user-images.githubusercontent.com/38811376/179511406-f4bace74-af4c-4566-8888-fe2dfa10ddfe.png)
+
 Now we can collect code coverage and check security predicates.
 
 ## Coverage
@@ -130,9 +133,10 @@ _Geralt: Yeah, when they slow and get killed."_
 
 To collect coverage in lcov format we run this command:
 
-    # sydr-fuzz -c load_from_memory-afl++.toml cov-export -- -format=lcov > load.lcov
+    # sydr-fuzz -c load_from_memory_tiff-afl++.toml cov-export -- -format=lcov > load.lcov
 
-![afl-coverage](https://user-images.githubusercontent.com/38811376/179243510-0583d3fc-ea77-4bcf-b626-269ec6108084.png)
+![cov-export](https://user-images.githubusercontent.com/38811376/179512003-488404a7-18c2-4104-9eb5-8c208d417b62.png)
+
 
 After getting .lcov file let's get html report:
 
