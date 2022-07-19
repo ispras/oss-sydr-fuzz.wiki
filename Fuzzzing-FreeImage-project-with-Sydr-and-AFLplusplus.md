@@ -198,3 +198,13 @@ Deduplication reduces 398 crashes to 9 crashes, that were put into 6 buckets, co
 ![casrep](https://user-images.githubusercontent.com/38811376/179754427-36572205-7d59-4c2c-9f03-7e909e1fec5e.png)
 
 A segmentation fault occurred on _memcpy_ call. From `caesar` report I've learned that _src_tag_ value is equal to `NULL` that is the crash reason. It's look like a real bug, nice catch!
+
+## Conclusion
+
+In this article we learned how to use sydr-fuzz with AFLplusplus and apply well known features like: code coverage collection, security predicates check and crash triage. We found some interesting crashes on [FreeImage](https://sourceforge.net/projects/freeimage/) project.
+To sum up, combining symbolic executors with different fuzzing engines are very promising to find novel bugs.
+I hope this small guide was interesting and usefull for you:)
+
+***
+
+Andrey Fedotov
