@@ -19,7 +19,7 @@ So, before we could start fuzzing, we have to do the following steps:
 
 * Create a fuzz target for AFLplusplus in persistent mode. If you aren't familiar with AFLplusplus, you may look at this [tutorial](https://github.com/AFLplusplus/AFLplusplus/blob/stable/instrumentation/README.persistent_mode.md).
 * Create a fuzz target for Sydr and code coverage. For this purpose, you just need to add *main* function that reads file and passes its contents to *LLVMFuzzerTestOneInput*.
-* Build three executable binaries for libFuzzer, Sydr, and coverage.
+* Build three executable binaries for AFLplusplus, Sydr, and coverage.
 * Prepare corpus.
 
 FreeImage is already added to [oss-sydr-fuzz](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/freeimage). So, you can just clone this repository and build docker container following the [instructions](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/freeimage/README.md). For AFLplusplus in persistent mode we need to wrap *LLVMFuzzerTestOneInput* in main function with some tricks:
