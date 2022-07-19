@@ -170,4 +170,6 @@ The idea behind security predicates shortly described in xlnt [guide](https://gi
 Let's wait for a while...
 ![security-end](https://user-images.githubusercontent.com/38811376/179541120-dc579816-712b-4e22-be83-1adbd499c8e4.png)
 
-After security predicates checking we have 398 crash inputs (new 4 inputs) and 831 verified inputs by sanitizers: _intoverflow/bounds/zerodiv/null: 811/20/0/0_. To much for manual analysis let's try casr for crash triage!
+After security predicates checking we have 398 crash inputs (new 4 inputs) and 831 verified inputs by sanitizers: _intoverflow/bounds/zerodiv/null: 811/20/0/0_. Detailed analysis of verified integer overflow that was found during security predicates check you could look at this [issue](https://sourceforge.net/p/freeimage/bugs/347).
+
+Okay, we still have 398 crashes. Let's try casr for crash triage.
