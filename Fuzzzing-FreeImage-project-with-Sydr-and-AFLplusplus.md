@@ -173,3 +173,21 @@ Let's wait for a while...
 After security predicates checking we have 398 crash inputs (new 4 inputs) and 831 verified inputs by sanitizers: _intoverflow/bounds/zerodiv/null: 811/20/0/0_. Detailed analysis of verified integer overflow that was found during security predicates check you could look at this [issue](https://sourceforge.net/p/freeimage/bugs/347).
 
 Okay, we still have 398 crashes. Let's try casr for crash triage.
+
+
+## Crash Triage
+
+_"Beware of an old man in a profession where men usually die young."_
+
+― Geralt of Rivia.
+
+Let's start crash triage using this command:
+
+    $ sydr-fuzz -c load_from_memory_tiff-afl++.toml casr
+
+![casr](https://user-images.githubusercontent.com/38811376/179744377-4142b6fe-f315-441b-9852-e007e8456ed7.png)
+
+
+First, crash reports (.casrep) for each crash are created. We use AFLplusplus binary compiled with sanitizers for that. The main component of report is a stack trace. Our crash triaging is based on stack trace comparison. Next step is a deduplication of equal stack traces (we consider that such crashes are the same). After deduplication phase crash clustering begins. Then crash inputs are copied next to reports and some information is updated. At the last step for each clustered crash input our `caesar` tool is used to get crash report on binary with no sanitizers. It might be useful during crash analysis to see how it works on executable with no sanitizers.
+![casr-tree](https://user-images.githubusercontent.com/38811376/179744632-5d0b204a-337e-4d13-8ff8-fdc6c723eff8.png)
+
