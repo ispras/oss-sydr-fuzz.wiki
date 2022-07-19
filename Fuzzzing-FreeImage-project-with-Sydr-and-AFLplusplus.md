@@ -4,9 +4,9 @@ _"Mistakes are also important to me. I don’t cross them out of my life, or mem
 
 ― Geralt of Rivia.
 
-From this article you will learn how to use hybrid fuzzing tool **sydr-fuzz**, that combines the power of [Sydr](https://arxiv.org/abs/2011.09269) - dynamic symbolic execution tool and [AFLplusplus](https://github.com/AFLplusplus/AFLplusplus). Sydr-fuzz also supports another fuzzing engine [libFuzzer](https://llvm.org/docs/LibFuzzer.html), here is the previous [guide](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzing-xlnt-project-with-sydr-fuzz-for-fun-and-profit) shows how to apply sydr-fuzz with libFuzzer engine. In this guide we will focus on preparing fuzz targets for AFLplusplus and Sydr, hybrid fuzzing, code coverage collection. Also we will use our crash triage tool [casr](https://arxiv.org/abs/2112.13719), and apply **Sydr** to check [security predicates](https://arxiv.org/abs/2111.05770) for finding interesting bugs using symbolic execution techniques.
+From this article you will learn how to use hybrid fuzzing tool **sydr-fuzz**, that combines the power of [Sydr](https://arxiv.org/abs/2011.09269) - dynamic symbolic execution tool and [AFLplusplus](https://github.com/AFLplusplus/AFLplusplus). Sydr-fuzz also supports another fuzzing engine [libFuzzer](https://llvm.org/docs/LibFuzzer.html), here is the previous [guide](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzing-xlnt-project-with-sydr-fuzz-for-fun-and-profit) that shows how to apply sydr-fuzz with libFuzzer engine. In this guide we will focus on preparing fuzz targets for AFLplusplus and Sydr, hybrid fuzzing, code coverage collection. Also, we will use our crash triage tool [Casr](https://arxiv.org/abs/2112.13719), and apply **Sydr** to check [security predicates](https://arxiv.org/abs/2111.05770) for finding interesting bugs using symbolic execution techniques.
 
-Like last time, it is a hard task to find a single open source project to show all declared above features at once. I succeeded to find [FreeImage](https://sourceforge.net/projects/freeimage/) project that suits us perfectly. Let's dive into our fuzzing journey whit Sydr and AFLplusplus!
+Like last time, it is a hard task to find a single open source project to show all declared above features at once. I succeeded to find [FreeImage](https://sourceforge.net/projects/freeimage/) project that suits us perfectly. Let's dive into our fuzzing journey with Sydr and AFLplusplus!
 
 ## Preparing Fuzz Target
 _"If I have to choose between one evil or another, I'd rather not choose at all"_
@@ -22,7 +22,7 @@ So, before we could start fuzzing, we have to do the following steps:
 * Build three executable binaries for libFuzzer, Sydr, and coverage.
 * Prepare corpus.
 
-FreeImage is already added to [oss-sydr-fuzz](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/xlnt). So, you can just clone this repository and build docker container following the [instructions](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/freeimage/README.md). For AFLplusplus in persistent mode we need to wrap *LLVMFuzzerTestOneInput* in main function with some tricks:
+FreeImage is already added to [oss-sydr-fuzz](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/freeimage). So, you can just clone this repository and build docker container following the [instructions](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/freeimage/README.md). For AFLplusplus in persistent mode we need to wrap *LLVMFuzzerTestOneInput* in main function with some tricks:
 
 ```c++
 #include <stdint.h>
@@ -53,7 +53,8 @@ main()
     return 0;
 }
 ```
-Also, to build fuzz target for AFLplusplus we use _afl-clang-fast/afl-clang-fast++_ compiler. This is all the difference. Ok, let's build docker container for FreeImage and start fuzzing at last!
+
+Furthermore, we use _afl-clang-fast/afl-clang-fast++_ compiler to build fuzz target for AFLplusplus. This is all the difference. Ok, let's build docker container for FreeImage and start fuzzing!
 
 ## Fuzzing
 
@@ -62,7 +63,7 @@ _"Sometimes there’s monsters, sometimes there’s money. Rarely both. That’s
 
 ― Geralt of Rivia.
 
-Before starting sydr-fuzz for fuzzing we have to write simple config in toml format. Here below is a configuration file _load_from_memory_tiff-afl++.toml_  for FreeImage:
+Before starting sydr-fuzz for fuzzing we have to write simple config in toml format. Here below is a configuration file _load_from_memory_tiff-afl++.toml_ for FreeImage:
 
 ```toml
 exit-on-time = 3600
@@ -80,6 +81,7 @@ jobs = 16
 [cov]
 target = "/load_from_memory_tiff_cov @@"
 ```
+
 Let's have a brief look at this config file:
  
 **exit-on-time** - is an optional parameter that takes time in seconds. If during this time (1 hour in our case) the coverage does not increase, fuzzing is automatically terminated.
@@ -96,7 +98,11 @@ Let's have a brief look at this config file:
 
 `[cov]` table contains target run string for code coverage binary.
 
-To sum up, we will start fuzzing with 16 AFLplusplus instances and 4 Sydr jobs. Fuzzing process will stop if coverage will not increase for 1 hour. The most important thing is that for running parallel fuzzing with AFLplusplus sydr-fuzz uses smart algorithm to start fuzzing instances fuzzing instances with different additional arguments. This algorithm is based on [recomendations](https://github.com/AFLplusplus/AFLplusplus/blob/stable/docs/fuzzing_in_depth.md#c-using-multiple-cores) given by AFLplusplus developers. Well, let's run docker:
+To sum up, we will start fuzzing with 16 AFLplusplus instances and 4 Sydr jobs. Fuzzing process will stop if coverage will not increase for 1 hour. The most important thing is that for running parallel fuzzing with AFLplusplus sydr-fuzz uses smart algorithm to start fuzzing instances with different additional arguments. This algorithm is based on [recomendations](https://github.com/AFLplusplus/AFLplusplus/blob/stable/docs/fuzzing_in_depth.md#c-using-multiple-cores) given by AFLplusplus developers. Well, let's build docker:
+
+    $ sudo docker build -t oss-sydr-fuzz-freeimage .
+
+And run:
 
     $ sudo docker run -v /etc/localtime:/etc/localtime:ro --privileged --network host --rm -it -v $PWD:/fuzz oss-sydr-fuzz-freeimage /bin/bash
 
@@ -107,8 +113,11 @@ Change directory to `/fuzz:`
 Run hybrid fuzzing:
 
     # sydr-fuzz -c load_from_memory_tiff-afl++.toml run
+
 ![fuzz-start](https://user-images.githubusercontent.com/38811376/179510998-f7ead7a0-5672-4c94-b5f2-c17acbba2d32.png)
-At last we started _sydr-fuzz_. Firstly, _sydr-fuzz_ copies initial corpus directory to it's project corpus directory and minimize it using _afl-cmin_. After cmin step fuzzing was started. Let's wait until fuzzing is finished.
+
+Finally, we started _sydr-fuzz_. Firstly, _sydr-fuzz_ copies initial corpus directory to it's project corpus directory and minimizes it with _afl-cmin_. After cmin step fuzzing is started. Let's wait until fuzzing is finished.
+
 ![fuzz-end](https://user-images.githubusercontent.com/38811376/179511085-55a2c282-ce55-4f48-8c3d-d3936122b1af.png)
 
 According to log we found 394 crashes. Fuzzing was stopped by exit-on-time (Testing aborted programmatically). Sydr was executed 613 times. Before we start collecting coverage and checking security predicates, let's minimize resulting corpus:
@@ -117,7 +126,8 @@ According to log we found 394 crashes. Fuzzing was stopped by exit-on-time (Test
 
 ![cmin-start](https://user-images.githubusercontent.com/38811376/179511380-bb4d6fd2-8370-4ed6-97e0-d823a160e57a.png)
 
-Good, we have minimized corpus (2526 files). 
+Good, we have minimized corpus (2526 files).
+
 ![cmin-end](https://user-images.githubusercontent.com/38811376/179511406-f4bace74-af4c-4566-8888-fe2dfa10ddfe.png)
 
 Now we can collect code coverage and check security predicates.
@@ -137,10 +147,10 @@ To collect coverage in lcov format we run this command:
 
 ![cov-export](https://user-images.githubusercontent.com/38811376/179512003-488404a7-18c2-4104-9eb5-8c208d417b62.png)
 
-
 After getting .lcov file let's get html report:
 
     # genhtml -o load-html load.lcov
+
 ![source](https://user-images.githubusercontent.com/38811376/179245530-31d2a079-223f-4fe1-9a84-cb4137d6b3b3.png)
 
 Great, now we can see which parts of code sydr-fuzz has reached. It's time to check security predicates!
@@ -168,12 +178,12 @@ The idea behind security predicates shortly described in xlnt [guide](https://gi
 ![security-start](https://user-images.githubusercontent.com/38811376/179517326-a01f6306-e06d-4906-9f9f-dd8cebda875a.png)
 
 Let's wait for a while...
+
 ![security-end](https://user-images.githubusercontent.com/38811376/179541120-dc579816-712b-4e22-be83-1adbd499c8e4.png)
 
-After security predicates checking we have 398 crash inputs (new 4 inputs) and 831 verified inputs by sanitizers: _intoverflow/bounds/zerodiv/null: 811/20/0/0_. Detailed analysis of verified integer overflow that was found during security predicates check you could look at this [issue](https://sourceforge.net/p/freeimage/bugs/347).
+After security predicates checking we have 398 crash inputs (4 new inputs) and 831 verified inputs by sanitizers: _intoverflow/bounds/zerodiv/null: 811/20/0/0_. Detailed analysis of verified integer overflow that was found during security predicates check you can find in this [issue](https://sourceforge.net/p/freeimage/bugs/347).
 
-Okay, we still have 398 crashes. Let's try casr for crash triage.
-
+Okay, we still have 398 crashes. Let's run Casr for crash triage.
 
 ## Crash Triage
 
@@ -187,11 +197,11 @@ Let's start crash triage using this command:
 
 ![casr](https://user-images.githubusercontent.com/38811376/179744377-4142b6fe-f315-441b-9852-e007e8456ed7.png)
 
+Firstly, crash reports (.casrep) for each crash are created. We use AFLplusplus binary compiled with sanitizers for that. The main component of report is a stack trace. Our crash triaging is based on stack trace comparison. Next step is a deduplication of equal stack traces (we consider that such crashes are the same). After deduplication phase crash clustering begins. Then crash inputs are copied next to reports and some information is updated. At the last step for each clustered crash input our `caesar` tool is used to get crash report on binary without sanitizers. It might be useful during crash analysis to see how it works on executable without sanitizers.
 
-First, crash reports (.casrep) for each crash are created. We use AFLplusplus binary compiled with sanitizers for that. The main component of report is a stack trace. Our crash triaging is based on stack trace comparison. Next step is a deduplication of equal stack traces (we consider that such crashes are the same). After deduplication phase crash clustering begins. Then crash inputs are copied next to reports and some information is updated. At the last step for each clustered crash input our `caesar` tool is used to get crash report on binary with no sanitizers. It might be useful during crash analysis to see how it works on executable with no sanitizers.
 ![casr-tree](https://user-images.githubusercontent.com/38811376/179744632-5d0b204a-337e-4d13-8ff8-fdc6c723eff8.png)
 
-Deduplication reduces 398 crashes to 9 crashes, that were put into 6 buckets, cool! Let's look at some crash report. For that I use `casr-cli tool.`
+Deduplication reduces 398 crashes to 9 crashes, that were put into 6 buckets, cool! Let's look at some crash report. For that I use `casr-cli` tool.
 
     $ casr-cli load_from_memory_tiff-afl++-out/casr/cl2/crash-17492804a7e9699fbbab8e2b92a691b56dde98e6.casrep
 
