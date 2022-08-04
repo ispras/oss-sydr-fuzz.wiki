@@ -18,7 +18,7 @@ _"If I have to choose between one evil or another, I'd rather not choose at all"
 
 Перед тем, как мы начнём фаззинг, нам необходимо выполнить следующие шаги:
 
-* Создание фаззинг цели для AFLplusplus в persistent mode. Если вы не знакомы с AFLplusplus, то можете посмотреть на этот [гайд](https://github.com/AFLplusplus/AFLplusplus/blob/stable/instrumentation/README.persistent_mode.md). 
+* Создание фаззинг цели для AFLplusplus в persistent mode. Если Вы не знакомы с AFLplusplus, то можете посмотреть на этот [гайд](https://github.com/AFLplusplus/AFLplusplus/blob/stable/instrumentation/README.persistent_mode.md). 
 * Создание фаззинг цели для Sydr и сбора покрытия по коду. Для этих целей вам нужно просто добавить функцию *main*, которая читает входные данные из файла и отправляет их в функцию  *LLVMFuzzerTestOneInput*.
 * Собрать три фаззинг цели для AFLplusplus, Sydr и сбора покрытия по коду.
 * Подготовка корпуса.
