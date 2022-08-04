@@ -13,6 +13,7 @@ _"Mistakes are also important to me. I don’t cross them out of my life, or mem
 _"If I have to choose between one evil or another, I'd rather not choose at all"_
 
 ― Geralt of Rivia.
+
 В [гайде](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzing-xlnt-project-with-sydr-fuzz-for-fun-and-profit) по фаззингу проекта xlnt я раскрыл некоторые аспекты создания фаззинг целей и как добавить новый проект в [oss-sydr-fuzz](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/xlnt). Здесь я хочу напомнить основные моменты и объяснить разницу между фаззинг целями для libFuzzer и AFLplusplus.
 
 Перед тем, как мы начнём фаззинг, нам необходимо выполнить следующие шаги:
