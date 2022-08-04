@@ -18,9 +18,9 @@ _"If I have to choose between one evil or another, I'd rather not choose at all"
 
 Перед тем, как мы начнём фаззинг, нам необходимо выполнить следующие шаги:
 
-* Создание фаззинг цели для AFLplusplus в persistent mode. Если вы не знакомые с AFLplusplus, то можете посмотреть на этот [гайд](https://github.com/AFLplusplus/AFLplusplus/blob/stable/instrumentation/README.persistent_mode.md). 
+* Создание фаззинг цели для AFLplusplus в persistent mode. Если вы не знакомы с AFLplusplus, то можете посмотреть на этот [гайд](https://github.com/AFLplusplus/AFLplusplus/blob/stable/instrumentation/README.persistent_mode.md). 
 * Создание фаззинг цели для Sydr и сбора покрытия по коду. Для этих целей вам нужно просто добавить функцию *main*, которая читает входные данные из файла и отправляет их в функцию  *LLVMFuzzerTestOneInput*.
-* Собрать три фаззинг цели для AFLplusplus, Sydr, и сбора покрытия по коду.
+* Собрать три фаззинг цели для AFLplusplus, Sydr и сбора покрытия по коду.
 * Подготовка корпуса.
 
 FreeImage уже добавлен в [oss-sydr-fuzz](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/freeimage). По этому можно просто склонировать этот репозиторий, собрать докер контейнер, следуя [инструкциям](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/freeimage/README.md). Для AFLplusplus в persistent mode мы должны обернуть *LLVMFuzzerTestOneInput* в функцию main с дополнительными макросами:
