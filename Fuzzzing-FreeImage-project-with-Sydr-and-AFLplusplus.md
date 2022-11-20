@@ -22,39 +22,7 @@ So, before we could start fuzzing, we have to do the following steps:
 * Build three executable binaries for AFLplusplus, Sydr, and coverage.
 * Prepare corpus.
 
-FreeImage is already added to [oss-sydr-fuzz](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/freeimage). So, you can just clone this repository and build docker container following the [instructions](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/freeimage/README.md). For AFLplusplus in persistent mode we need to wrap *LLVMFuzzerTestOneInput* in main function with some tricks:
-
-```c++
-#include <stdint.h>
-#include <unistd.h>
-#include <string.h>
-
-__AFL_FUZZ_INIT();
-
-extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size);
-
-int
-main()
-{
-
-#ifdef __AFL_HAVE_MANUAL_CONTROL
-    __AFL_INIT();
-#endif
-
-    uint8_t *data = __AFL_FUZZ_TESTCASE_BUF;
-
-    while (__AFL_LOOP(1000))
-    {
-        size_t size = __AFL_FUZZ_TESTCASE_LEN;
-
-        LLVMFuzzerTestOneInput(data, size);
-    }
-
-    return 0;
-}
-```
-
-Furthermore, we use _afl-clang-fast/afl-clang-fast++_ compiler to build fuzz target for AFLplusplus. This is all the difference. Ok, let's build docker container for FreeImage and start fuzzing!
+FreeImage is already added to [oss-sydr-fuzz](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/freeimage). So, you can just clone this repository and build docker container following the [instructions](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/freeimage/README.md). We use _afl-clang-fast/afl-clang-fast++_ compiler to build fuzz target for AFLplusplus (_-fsanitize=fuzzer_ for persistent mode). This is all the difference. Ok, let's build docker container for FreeImage and start fuzzing!
 
 ## Fuzzing
 
