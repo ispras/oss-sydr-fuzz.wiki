@@ -23,39 +23,7 @@ _"If I have to choose between one evil or another, I'd rather not choose at all"
 * Собрать три фаззинг цели для AFLplusplus, Sydr и сбора покрытия по коду.
 * Подготовка корпуса.
 
-FreeImage уже добавлен в [oss-sydr-fuzz](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/freeimage). Поэтому можно просто склонировать этот репозиторий, собрать докер контейнер, следуя [инструкциям](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/freeimage/README.md). Для AFLplusplus в persistent mode мы должны обернуть *LLVMFuzzerTestOneInput* в функцию main с дополнительными макросами:
-
-```c++
-#include <stdint.h>
-#include <unistd.h>
-#include <string.h>
-
-__AFL_FUZZ_INIT();
-
-extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size);
-
-int
-main()
-{
-
-#ifdef __AFL_HAVE_MANUAL_CONTROL
-    __AFL_INIT();
-#endif
-
-    uint8_t *data = __AFL_FUZZ_TESTCASE_BUF;
-
-    while (__AFL_LOOP(1000))
-    {
-        size_t size = __AFL_FUZZ_TESTCASE_LEN;
-
-        LLVMFuzzerTestOneInput(data, size);
-    }
-
-    return 0;
-}
-```
-
-Кроме того, мы используем _afl-clang-fast/afl-clang-fast++_ компилятор для сборки фаззинг целей AFLplusplus. В этом все отличия от подготовки для фаззинга с помощью libFuzzer. Хорошо, давайте соберём docker контейнер для FreeImage и начнём фаззинг!
+FreeImage уже добавлен в [oss-sydr-fuzz](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/freeimage). Поэтому можно просто склонировать этот репозиторий, собрать докер контейнер, следуя [инструкциям](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/freeimage/README.md). Мы используем _afl-clang-fast/afl-clang-fast++_ компилятор для сборки фаззинг целей AFLplusplus (_-fsanitize=fuzzer_ для persistent mode).В этом все отличия от подготовки для фаззинга с помощью libFuzzer. Хорошо, давайте соберём docker контейнер для FreeImage и начнём фаззинг!
 
 
 ## Фаззинг
