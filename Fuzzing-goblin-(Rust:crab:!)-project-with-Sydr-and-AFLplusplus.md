@@ -128,3 +128,11 @@ To check security predicates, I use this command:
 
 After some time Sydr found something. Let's wait till security predicates check is finished.
 ![security-crash](https://user-images.githubusercontent.com/38811376/211556574-190ffe6f-da75-4cdc-b305-ba7ff7c3e960.png)
+
+## Crash triage
+
+For crash triage I use [casr](https://github.com/ispras/casr) via `sydr-fuzz casr` subcommand:
+
+    # sydr-fuzz  -c parse-afl++.toml casr
+
+You can learn more about `casr` from it's [repository](https://github.com/ispras/casr) or from other my fuzzing [tutorial](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzzing-FreeImage-project-with-Sydr-and-AFLplusplus#crash-triage).
