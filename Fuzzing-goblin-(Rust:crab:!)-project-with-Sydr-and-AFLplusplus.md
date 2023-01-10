@@ -83,7 +83,7 @@ exit-on-time - is an optional parameter that takes time in seconds. If during th
 
 I set two Sydr instances and four AFL++ instances. It's time to start the fuzzing:
 
-    $ sydr-fuzz -c parse-afl++.toml run
+    # sydr-fuzz -c parse-afl++.toml run
 
 After several minutes I noticed that AFl++ and Sydr by it self found some crashes. Let's wait till fuzzing ends.
 ![sydr-crashes-found](https://user-images.githubusercontent.com/38811376/211544741-8c22f0cf-be80-46a1-ad86-8f56fbf59324.png)
@@ -96,8 +96,23 @@ _"Now don't be hasty, Master Meriadoc." (c) Treebeard_.
 
 Let's minimize input corpus first:
 
-   $ sydr-fuzz -c parse-afl++.toml cmin
+   # sydr-fuzz -c parse-afl++.toml cmin
 
 ![goblin-cmin](https://user-images.githubusercontent.com/38811376/211545931-18b7ea56-ee2f-4e89-99a8-4969f588b2a9.png)
 
 `afl-cmin` narrow down 14994 files to 1982. It's nice result let's collect code coverage and check security predicates before crash triage.
+
+## Coverage
+
+`sydr-fuzz` provides a convenient way to collect coverage also for rust targets. Let's try to do this.
+
+    # sydr-fuzz -c parse.toml cov-export -- -format=lcov > parse.lcov
+    # genhtml --ignore-errors source -o parse_html parse.lcov
+
+Here is some output that we've got.
+![sydr-fuzz-cov](https://user-images.githubusercontent.com/38811376/211549244-7fff1542-1996-456a-b152-61cac1f65fc3.png)
+
+    # export PATH=/root/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/:$PATH
+
+This already is done in [Dockerfile](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/goblin/Dockerfile#L58). We need this change because sydr-fuzz need to use the same llvm toolchain that have been used for build coverage binary.  As the result we have collect code coverage that could be analyzed.
+![lcov-report](https://user-images.githubusercontent.com/38811376/211552333-98188708-262a-4ef4-adb9-0e9ac966ea32.png)
