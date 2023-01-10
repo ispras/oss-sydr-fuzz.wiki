@@ -131,7 +131,7 @@ After some time Sydr found something. Let's wait till security predicates check 
 
 ## Crash triage
 
-For crash triage I use [casr](https://github.com/ispras/casr) via `sydr-fuzz casr` subcommand:
+At last, it's time for crash triage! For crash triage I use [casr](https://github.com/ispras/casr) via `sydr-fuzz casr` subcommand:
 
     # sydr-fuzz  -c parse-afl++.toml casr
 
