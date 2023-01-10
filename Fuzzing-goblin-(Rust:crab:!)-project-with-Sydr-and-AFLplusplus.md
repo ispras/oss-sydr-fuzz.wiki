@@ -157,7 +157,7 @@ In this article I tried to shed some light on interesting aspects of fuzzing Rus
 1. **Preparing fuzz targets** is in the same way for AFL++ without sydr-fuzz, and also for other symbolic executors, such as [Fuzzolic](https://github.com/season-lab/fuzzolic). Also you could build and use provided docker [container](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/goblin) for fuzzing.
 2. Starting **hybrid fuzzing** is different. You need to start some AFL++ instances manually or using some scripts. A lot of useful information about it you could get from AFL++ [docs](https://github.com/AFLplusplus/AFLplusplus/blob/stable/docs/fuzzing_in_depth.md#c-using-multiple-cores) (also about how to run AFL++ with Fuzzolic). For corpus minimization you could do the following: copy inputs from all nodes into one folder and run `afl-cmin`. 
 3. To collect **coverage** you need to run coverage binary on minimized corpus, merge `.profraw` files and export the result as `lcov` (maybe write some script for that). Then use `genhtml` to create html report.
-4. Checking **security predicates** is a Sydr feature ([paper]((https://arxiv.org/abs/2111.05770))). Though there are some similar academic papers in the wild.
+4. Checking **security predicates** is a Sydr feature ([paper](https://arxiv.org/abs/2111.05770)). Though there are some similar academic papers in the wild.
 5. [casr](https://github.com/ispras/casr) is open-sourced and has integration with AFL++! You could easily use it:
 
     casr-afl -i /path/to/afl/out/dir -o /path/to/casr/out/dir
