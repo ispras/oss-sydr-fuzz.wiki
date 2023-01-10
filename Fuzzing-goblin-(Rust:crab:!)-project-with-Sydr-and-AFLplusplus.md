@@ -81,11 +81,11 @@ Let's have a brief look at this config file:
 
 *exit-on-time* - is an optional parameter that takes time in seconds. If during this time (1 hour in our case) the coverage does not increase, fuzzing is automatically terminated.
 
-I set two Sydr instances and four AFL++ instances. It's time to start the fuzzing:
+I set two Sydr instances and four AFL++ instances. It's time to start fuzzing:
 
     # sydr-fuzz -c parse-afl++.toml run
 
-After several minutes I noticed that AFl++ and Sydr by it self found some crashes. Let's wait till fuzzing ends.
+After several minutes I noticed that AFL++ and Sydr by it self found some crashes. Let's wait till fuzzing ends.
 ![sydr-crashes-found](https://user-images.githubusercontent.com/38811376/211544741-8c22f0cf-be80-46a1-ad86-8f56fbf59324.png)
 
 After 17 hours fuzzing has ended and we found 2 timeouts and 559 crashes!
