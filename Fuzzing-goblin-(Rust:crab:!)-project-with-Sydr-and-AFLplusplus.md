@@ -88,7 +88,7 @@ I set two Sydr instances and four AFL++ instances. It's time to start the fuzzin
 After several minutes I noticed that AFl++ and Sydr by it self found some crashes. Let's wait till fuzzing ends.
 ![sydr-crashes-found](https://user-images.githubusercontent.com/38811376/211544741-8c22f0cf-be80-46a1-ad86-8f56fbf59324.png)
 
-After 17 hours fuzzing has ended and found 2 timeouts and 559 crashes!
+After 17 hours fuzzing has ended and we found 2 timeouts and 559 crashes!
 ![goblin-fuzz-end](https://user-images.githubusercontent.com/38811376/211545228-7ccc52c0-d1f7-4ebd-af36-0cdc24751587.png)
 
 I know you want to start the [casr](https://github.com/ispras/casr) as soon as possible to analyze crashes.
