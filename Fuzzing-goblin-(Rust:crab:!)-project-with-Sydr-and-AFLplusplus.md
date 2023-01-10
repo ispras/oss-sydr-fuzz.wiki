@@ -116,3 +116,15 @@ Here is some output that we've got.
 
 This already is done in [Dockerfile](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/goblin/Dockerfile#L58). We need this change because sydr-fuzz need to use the same llvm toolchain that have been used for build coverage binary.  As the result we have collect code coverage that could be analyzed.
 ![lcov-report](https://user-images.githubusercontent.com/38811376/211552333-98188708-262a-4ef4-adb9-0e9ac966ea32.png)
+
+## Security Predicates
+
+The idea behind security predicates shortly described in xlnt [guide](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzing-xlnt-project-with-sydr-fuzz-for-fun-and-profit). Let's check security predicates. Well, resulting corpus is still not small. I use my PC for fuzzing this example. It has 6 cores and 32GB RAM. So I'll check security predicates on subset of inputs (for example 256 inputs) using 4 Sydr jobs.
+Here I've to say that we need to build Sydr's target with `-C panic=abort`, because we don't have UBSAN&ASAN. We have `overflow-checks = true`. Without `-C panic=abort` target will silently exit and we won't know about overflow or any other panic.
+
+To check security predicates, I use this command:
+
+    # sydr-fuzz  -c parse-afl++.toml security -j 4 --runs 256
+
+After some time Sydr found something. Let's wait till security predicates check is finished.
+![security-crash](https://user-images.githubusercontent.com/38811376/211556574-190ffe6f-da75-4cdc-b305-ba7ff7c3e960.png)
