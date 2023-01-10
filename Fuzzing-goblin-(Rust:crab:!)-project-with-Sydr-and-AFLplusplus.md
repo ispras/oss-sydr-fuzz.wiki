@@ -160,7 +160,7 @@ In this article I tried to shed some light on interesting aspects of fuzzing Rus
 4. Checking **security predicates** is a Sydr feature ([paper](https://arxiv.org/abs/2111.05770)). Though there are some similar academic papers in the wild.
 5. [casr](https://github.com/ispras/casr) is open-sourced and has integration with AFL++! You could easily use it:
 
-    casr-afl -i /path/to/afl/out/dir -o /path/to/casr/out/dir
+    `casr-afl -i /path/to/afl/out/dir -o /path/to/casr/out/dir`
 
 ***
 
