@@ -167,6 +167,8 @@ Let's start crash triage using this command:
 
 Firstly, crash reports (.casrep) for each crash are created. We use AFLplusplus binary compiled with sanitizers for that. The main component of report is a stack trace. Our crash triaging is based on stack trace comparison. Next step is a deduplication of equal stack traces (we consider that such crashes are the same). After deduplication phase crash clustering begins. Then crash inputs are copied next to reports and some information is updated. At the last step for each clustered crash input our `caesar` tool is used to get crash report on binary without sanitizers. It might be useful during crash analysis to see how it works on executable without sanitizers.
 
+**NOTE**: `casr` is available on [github](https://github.com/ispras/casr). `caesar` is replaced by `casr-gdb`.
+
 ![casr-tree](https://user-images.githubusercontent.com/38811376/179744632-5d0b204a-337e-4d13-8ff8-fdc6c723eff8.png)
 
 Deduplication reduces 398 crashes to 9 crashes, that were put into 6 buckets, cool! Let's look at some crash report. For that I use `casr-cli` tool.
