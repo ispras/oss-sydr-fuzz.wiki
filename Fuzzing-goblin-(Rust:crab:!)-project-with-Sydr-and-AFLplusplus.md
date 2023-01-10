@@ -114,7 +114,7 @@ Here is some output that we've got.
 
     # export PATH=/root/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/:$PATH
 
-This is already done in [Dockerfile](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/goblin/Dockerfile#L58). We need this change because sydr-fuzz need to use the same llvm toolchain that have been used for build coverage binary.  As the result we have collect code coverage that could be analyzed.
+This is already done in [Dockerfile](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/goblin/Dockerfile#L58). We need this change because sydr-fuzz needs to use the same llvm toolchain that has been applied for building coverage binary.  As the result, we have collected code coverage that could be analyzed.
 ![lcov-report](https://user-images.githubusercontent.com/38811376/211552333-98188708-262a-4ef4-adb9-0e9ac966ea32.png)
 
 ## Security Predicates
