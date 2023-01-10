@@ -88,7 +88,7 @@ I set two Sydr instances and four AFL++ instances. It's time to start fuzzing:
 After several minutes I noticed that AFL++ and Sydr by itself found some crashes. Let's wait till fuzzing ends.
 ![sydr-crashes-found](https://user-images.githubusercontent.com/38811376/211544741-8c22f0cf-be80-46a1-ad86-8f56fbf59324.png)
 
-After 17 hours fuzzing has ended and we found 2 timeouts and 559 crashes!
+After 17 hours fuzzing has ended and we have found 2 timeouts and 559 crashes!
 ![goblin-fuzz-end](https://user-images.githubusercontent.com/38811376/211545228-7ccc52c0-d1f7-4ebd-af36-0cdc24751587.png)
 
 I know you want to apply [casr](https://github.com/ispras/casr) as soon as possible to analyze crashes.
@@ -114,7 +114,7 @@ Here is some output that we've got.
 
     # export PATH=/root/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/:$PATH
 
-This already is done in [Dockerfile](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/goblin/Dockerfile#L58). We need this change because sydr-fuzz need to use the same llvm toolchain that have been used for build coverage binary.  As the result we have collect code coverage that could be analyzed.
+This is already done in [Dockerfile](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/goblin/Dockerfile#L58). We need this change because sydr-fuzz need to use the same llvm toolchain that have been used for build coverage binary.  As the result we have collect code coverage that could be analyzed.
 ![lcov-report](https://user-images.githubusercontent.com/38811376/211552333-98188708-262a-4ef4-adb9-0e9ac966ea32.png)
 
 ## Security Predicates
@@ -124,7 +124,7 @@ Here I've to say that we need to build Sydr's target with `-C panic=abort`, beca
 
 To check security predicates, I use this command:
 
-    # sydr-fuzz -c parse-afl++.toml security -j 4 --runs 256
+    # sydr-fuzz  -c parse-afl++.toml security -j 4 --runs 256
 
 After some time Sydr found something. Let's wait till security predicates check is finished.
 ![security-crash](https://user-images.githubusercontent.com/38811376/211556574-190ffe6f-da75-4cdc-b305-ba7ff7c3e960.png)
@@ -135,7 +135,7 @@ Security predicates check is finished. We found one more crash. Now we have 560 
 
 At last, it's time for crash triage! For crash triage I use [casr](https://github.com/ispras/casr) via `sydr-fuzz casr` subcommand:
 
-    # sydr-fuzz -c parse-afl++.toml casr
+    # sydr-fuzz  -c parse-afl++.toml casr
 
 You can learn more about `casr` from it's [repository](https://github.com/ispras/casr) or from my other fuzzing [tutorial](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzzing-FreeImage-project-with-Sydr-and-AFLplusplus#crash-triage).
 
