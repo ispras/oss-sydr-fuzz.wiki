@@ -60,7 +60,7 @@ Good, we have learned how to prepare all needed binaries. Let's build the docker
 
 ## Fuzzing
 
-We are going to start hybrid fuzzing using sydr-fuzz with Sydr & AFL++. I slightly modified the [parse-afl++.toml](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/goblin/parse.toml).
+We are going to start hybrid fuzzing using sydr-fuzz with Sydr & AFL++. I've slightly modified the [parse-afl++.toml](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/goblin/parse.toml).
 
 ```toml
 exit-on-time = 3600
