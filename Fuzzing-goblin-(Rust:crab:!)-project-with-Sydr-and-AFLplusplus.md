@@ -124,7 +124,7 @@ Here I've to say that we need to build Sydr's target with `-C panic=abort`, beca
 
 To check security predicates, I use this command:
 
-    # sydr-fuzz  -c parse-afl++.toml security -j 4 --runs 256
+    # sydr-fuzz -c parse-afl++.toml security -j 4 --runs 256
 
 After some time Sydr found something. Let's wait till security predicates check is finished.
 ![security-crash](https://user-images.githubusercontent.com/38811376/211556574-190ffe6f-da75-4cdc-b305-ba7ff7c3e960.png)
@@ -135,7 +135,7 @@ Security predicates check is finished. We found one more crash. Now we have 560 
 
 At last, it's time for crash triage! For crash triage I use [casr](https://github.com/ispras/casr) via `sydr-fuzz casr` subcommand:
 
-    # sydr-fuzz  -c parse-afl++.toml casr
+    # sydr-fuzz -c parse-afl++.toml casr
 
 You can learn more about `casr` from it's [repository](https://github.com/ispras/casr) or from my other fuzzing [tutorial](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzzing-FreeImage-project-with-Sydr-and-AFLplusplus#crash-triage).
 
