@@ -258,6 +258,8 @@ Let's start crash triage using this command:
 
 First, crash reports (.casrep) for each crash are created. We use libFuzzer binary with sanitizers for that. The main component of report is a stack trace. Our crash triaging is based on stack trace comparison. Next step is a deduplication of equal stack traces (we consider that such crashes are the same). After deduplication phase crash clustering begins. Then crash inputs are copied next to reports and some information is updated. At the last step for each clustered crash input our `caesar` tool is used to get crash report on binary with no sanitizers. It might be useful during crash analysis to see how it works on executable with no sanitizers.
 
+**NOTE**: `casr` is available on [github](https://github.com/ispras/casr). `caesar` is replaced by `casr-gdb`.
+
 ![casr-clusters](https://user-images.githubusercontent.com/38811376/165295048-ef45d813-f6a9-45ff-8084-fb659ab01a98.png)
 
 Good, in casr project directory we see 7 different clusters with 12 crashes. In one cluster there are similar crashes. So, 7 crashes sound much better than 126 for manual analysis. Let's look at some crash report. For that I use `casr-cli` tool.
