@@ -142,7 +142,7 @@ You can learn more about `casr` from it's [repository](https://github.com/ispras
 Let's look at casr output:
 ![casr-results](https://user-images.githubusercontent.com/38811376/211601898-64921e3b-3131-4e8c-ada8-8eaa3dca574e.png)
 
-After deduplication we have **11** crashes splitted into **4** clusters. We also could see, that in `cl3` there are 5 crashes with the same crash line. From brief look all crashes was fixed already except one from `cl4`. Let's look at its casr report.
+After deduplication we have **11** crashes splitted into **4** clusters. We also can see, that in `cl3` there are 5 crashes with the same crash line. From a brief look, all crashes were fixed already except one from `cl4`. Let's look at its casr report.
 
 ![casrep](https://user-images.githubusercontent.com/38811376/211604686-ca580f39-8055-45f8-9634-cf32e7990e20.png)
 
@@ -160,8 +160,7 @@ In this article I tried to shed some light on interesting aspects of fuzzing rus
 4. Checking **security predicates** is a Sydr feature ([paper]((https://arxiv.org/abs/2111.05770))). Though there are some similar academic papers in the wild.
 5. [casr](https://github.com/ispras/casr) is open-sourced and has integration with AFL++! You could easily use it:
 
-    `casr-afl -i /path/to/afl/out/dir -o /path/to/casr/out/dir`
-
+    casr-afl -i /path/to/afl/out/dir -o /path/to/casr/out/dir
 
 ***
 
