@@ -8,3 +8,52 @@ From this article you will learn how to use hybrid fuzzing tool **sydr-fuzz**, t
  
 We are lucky, goblin already supports fuzzing with libFuzzer! Fuzzing rust crates with libFuzzer is often done using [cargo fuzz](https://github.com/rust-fuzz/cargo-fuzz). You could learn how to use cargo fuzz from [Rust Fuzz Book](https://rust-fuzz.github.io/book/cargo-fuzz.html). So, goblin has two fuzz targets: [parse](https://github.com/m4b/goblin/blob/master/fuzz/fuzz_targets/parse.rs) and [parse_elf](https://github.com/m4b/goblin/blob/master/fuzz/fuzz_targets/parse_elf.rs). Building fuzz targets for libFuzzer is easy with this command: `cargo fuzz build -O`. Now I want to tell you my first advice. Build fuzz target with this flags: `RUSTFLAGS="-C panic=abort" cargo fuzz build -O`. Why is it useful? According to [this](https://doc.rust-lang.org/book/ch09-01-unrecoverable-errors-with-panic.html) with `panic=abort` we will don't waste time for stack unwinding on each crash occurred and will prodoce more accurate and small stacktraces for later triaging with [casr](https://github.com/ispras/casr).
 
+So far so good, but we want to use AFL++ as fuzzer for our needs. For this purpose [cargo afl](https://github.com/rust-fuzz/afl.rs) is suitable. You also could learn how to use cargo afl from [Rust Fuzz Book](https://rust-fuzz.github.io/book/afl.html). Now we need to create fuzz targets for AFL++ using fuzz targets for libFuzzer. It's easy. Here is the example of [parse](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/goblin/fuzz-afl/fuzz_targets/afl_parse.rs) target.
+
+```rust
+#[macro_use]
+extern crate afl;
+
+fn main() {
+    fuzz!(|data: &[u8]| {
+        let _ = goblin::Object::parse(data);
+    });
+}
+```
+
+Like for libFuzzer we build target with `-C panic=abort` using this command: `RUSTFLAGS="-C panic=abort" cargo afl build --release`.
+
+Now we need to build a target for Sydr. It's also easy. The example [parse](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/goblin/sydr_parse.rs) target.
+
+```rust
+extern crate goblin;
+
+use std::env;
+use std::fs::File;
+use std::io::Read;
+
+fn main() -> std::io::Result<()> {
+    let args: Vec<String> = env::args().collect();
+    if args.len() >= 2 {
+        let filename = &args[1];
+        let mut f = File::open(filename).expect("no file found");
+        let metadata = std::fs::metadata(filename).expect("unable to read metadata");
+        let mut data = vec![0; metadata.len() as usize];
+        f.read(&mut data).expect("buffer overflow");
+        let _ = goblin::Object::parse(&data);
+    }
+
+    Ok(())
+}
+```
+We just need to read input file as u8 vector and pass it to `parse` function. Build it using `RUSTFLAGS="-C panic=abort" cargo build --release`. Also, I have to mention that we build release, but we want `overflow-checks` to be enabled. It is very useful for symbolic execution, because this checks are conditional brunches, that could be inverted by symbolic execution and as the result lead the target to error state. Here is an example of [Cargo.toml](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/goblin/build-config/Cargo.toml), but you could do it via RUSTFLAGS.
+
+```toml
+[profile.release]
+debug = true
+panic = 'abort'
+overflow-checks = true
+```
+And last, but not least binary for code coverage. For this purpose we use sydr target and build it with provided command: `RUSTFLAGS="-C instrument-coverage" cargo build`.
+
+Good, we have learned how to prepare all needed binaries. Let's build the docker with fuzzing environment using this [instructions](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/goblin). But before we start building let's checkout some old commit in [Dockerfile](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/goblin/Dockerfile#L31) (for example `git checkout 59ec2f3c57c53aa828b6a4cb4730d1efe3e43a05`). Goblin is nice library where new crashes found by fuzzing are rapidly fixed. So, due to this change we would definitely find some crashes.
