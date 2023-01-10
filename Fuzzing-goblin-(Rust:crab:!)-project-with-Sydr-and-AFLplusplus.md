@@ -79,7 +79,7 @@ target = "/cov_parse @@"
 ```
 Let's have a brief look at this config file:
 
-exit-on-time - is an optional parameter that takes time in seconds. If during this time (1 hour in our case) the coverage does not increase, fuzzing is automatically terminated.
+*exit-on-time* - is an optional parameter that takes time in seconds. If during this time (1 hour in our case) the coverage does not increase, fuzzing is automatically terminated.
 
 I set two Sydr instances and four AFL++ instances. It's time to start the fuzzing:
 
@@ -94,13 +94,13 @@ After 17 hours fuzzing has ended and we found 2 timeouts and 559 crashes!
 I know you want to start the [casr](https://github.com/ispras/casr) as soon as possible to analyze crashes.
 _"Now don't be hasty, Master Meriadoc." (c) Treebeard_.
 
-Let's minimize input corpus first:
+Let's minimize the input corpus first:
 
     # sydr-fuzz -c parse-afl++.toml cmin
 
 ![goblin-cmin](https://user-images.githubusercontent.com/38811376/211545931-18b7ea56-ee2f-4e89-99a8-4969f588b2a9.png)
 
-`afl-cmin` narrow down 14994 files to 1982. It's nice result let's collect code coverage and check security predicates before crash triage.
+`afl-cmin` narrowed down 14994 files to 1982. It's nice result let's collect code coverage and check security predicates before crash triage.
 
 ## Coverage
 
