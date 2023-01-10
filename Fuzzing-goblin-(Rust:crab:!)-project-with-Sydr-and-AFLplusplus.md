@@ -128,6 +128,8 @@ To check security predicates, I use this command:
 
 After some time Sydr found something. Let's wait till security predicates check is finished.
 ![security-crash](https://user-images.githubusercontent.com/38811376/211556574-190ffe6f-da75-4cdc-b305-ba7ff7c3e960.png)
+Security predicates check is finished. We found one more crash. Now we have 560 crashes to analyze.
+![security-end](https://user-images.githubusercontent.com/38811376/211597408-82ed64f1-b112-4866-9998-c595a29c9d68.png)
 
 ## Crash triage
 
