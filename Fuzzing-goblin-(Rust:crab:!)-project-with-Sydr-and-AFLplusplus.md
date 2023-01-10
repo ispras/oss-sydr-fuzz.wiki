@@ -120,15 +120,15 @@ This is already done in [Dockerfile](https://github.com/ispras/oss-sydr-fuzz/blo
 ## Security Predicates
 
 The idea behind security predicates is shortly described in xlnt [guide](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzing-xlnt-project-with-sydr-fuzz-for-fun-and-profit). Let's check security predicates. Well, resulting corpus is still not small. I use my PC for fuzzing this example. It has 6 cores and 32GB RAM. So I'll check security predicates on subset of inputs (for example 256 inputs) using 4 Sydr jobs.
-Here I've to say that we need to build Sydr's target with `-C panic=abort`, because we don't have UBSAN&ASAN. We have `overflow-checks = true`. Without `-C panic=abort` target will silently exit and we won't know about overflow or any other panic.
+Here I've to say that we need to build Sydr's target with `-C panic=abort`, because we don't have UBSAN&ASAN. We have `overflow-checks = true`. Without `-C panic=abort` the target will silently exit and we won't know about overflow or any other panic.
 
 To check security predicates, I use this command:
 
     # sydr-fuzz  -c parse-afl++.toml security -j 4 --runs 256
 
-After some time Sydr found something. Let's wait till security predicates check is finished.
+After some time Sydr has found something. Let's wait till security predicates check is finished.
 ![security-crash](https://user-images.githubusercontent.com/38811376/211556574-190ffe6f-da75-4cdc-b305-ba7ff7c3e960.png)
-Security predicates check is finished. We found one more crash. Now we have 560 crashes to analyze.
+Security predicates check is finished. We have found one more crash. Now we have 560 crashes to analyze.
 ![security-end](https://user-images.githubusercontent.com/38811376/211597408-82ed64f1-b112-4866-9998-c595a29c9d68.png)
 
 ## Crash triage
@@ -152,7 +152,7 @@ The attentive reader will ask me: "What about two timeouts?". I've checked them.
 
 ## Conclusion
 
-In this article I tried to shed some light on interesting aspects of fuzzing rust :crab: projects. I showed how to use hybrid fuzzing with sydr-fuzz, minimize corpus, collect code coverage, check security predicates, and triage crashes. Though, sydr and sydr-fuzz are commercial products, and if you don't have access to them, you could try to do some parts without them.
+In this article I tried to shed some light on interesting aspects of fuzzing rust :crab: projects. I showed how to use hybrid fuzzing with sydr-fuzz, minimize corpus, collect code coverage, check security predicates, and triage crashes. Though, sydr and sydr-fuzz are commercial products, and if you haven't access to them, you could try to do some parts without them.
 
 1. **Preparing fuzz targets** are in the same way for AFL++ without sydr-fuzz and also for other symbolic executors, such as [Fuzzolic](https://github.com/season-lab/fuzzolic). Also you could build and use provided docker [container](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/goblin) for fuzzing.
 2. Starting **hybrid fuzzing** is different. You need to start some AFL++ instances manually or using some scripts. A lot of useful information about it you could get from AFL++ [docs](https://github.com/AFLplusplus/AFLplusplus/blob/stable/docs/fuzzing_in_depth.md#c-using-multiple-cores) (also how to run AFL++ with Fuzzolic). For corpus minimization you could do the following copy inputs from all nodes into one folder and run `afl-cmin`. 
