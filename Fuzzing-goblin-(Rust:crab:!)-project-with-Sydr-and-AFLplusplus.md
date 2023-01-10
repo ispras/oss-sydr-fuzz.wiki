@@ -137,7 +137,18 @@ At last, it's time for crash triage! For crash triage I use [casr](https://githu
 
     # sydr-fuzz  -c parse-afl++.toml casr
 
-You can learn more about `casr` from it's [repository](https://github.com/ispras/casr) or from other my fuzzing [tutorial](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzzing-FreeImage-project-with-Sydr-and-AFLplusplus#crash-triage).
+You can learn more about `casr` from it's [repository](https://github.com/ispras/casr) or from my other fuzzing [tutorial](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzzing-FreeImage-project-with-Sydr-and-AFLplusplus#crash-triage).
+
+Let's look at casr output:
+![casr-results](https://user-images.githubusercontent.com/38811376/211601898-64921e3b-3131-4e8c-ada8-8eaa3dca574e.png)
+
+After deduplication we have **11** crashes splitted into **4** clusters. We also could see, that in `cl3` there are 5 crashes with the same crash line. From brief look all crashes was fixed already except one from `cl4`. Let's look at its casr report.
+
+![casrep](https://user-images.githubusercontent.com/38811376/211604686-ca580f39-8055-45f8-9634-cf32e7990e20.png)
+
+So what do we have here? There is an integer overflow. Honestly, I don't know does it affects on something or not. It looks safe for now. Maybe we need to open an issue for it.
+
+The attentive reader will ask me: "What about two timeouts?". I've checked them. Target works slow on it, about a minute, but no infinite loops were spotted! I think we need some automation for this, hmm?
 
 ## Conclusion
 
