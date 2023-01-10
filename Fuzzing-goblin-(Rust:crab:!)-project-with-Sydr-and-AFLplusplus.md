@@ -136,3 +136,15 @@ At last, it's time for crash triage! For crash triage I use [casr](https://githu
     # sydr-fuzz  -c parse-afl++.toml casr
 
 You can learn more about `casr` from it's [repository](https://github.com/ispras/casr) or from other my fuzzing [tutorial](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzzing-FreeImage-project-with-Sydr-and-AFLplusplus#crash-triage).
+
+## Conclusion
+
+In this article I tried to shed some light on interesting aspects of fuzzing rust :crab: projects. I showed how to use hybrid fuzzing with sydr-fuzz, minimize corpus, collect code coverage, check security predicates, and triage crashes.Though, sydr and sydr-fuzz are commercial products, and if you haven't access to them, you could try to do some parts without them.
+
+1. **Preparing fuzz targets** are in the same way for AFL++ without sydr-fuzz and also for other symbolic executors, such as [Fuzzolic](https://github.com/season-lab/fuzzolic). Also you could build and use provided docker [container](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/goblin) for fuzzing.
+2. Starting **hybrid fuzzing** is different. You need to start some AFL++ instances manually or using some scripts. A lot of useful information about it you could get from AFL++ [docs](https://github.com/AFLplusplus/AFLplusplus/blob/stable/docs/fuzzing_in_depth.md#c-using-multiple-cores) (also how to run AFL++ with Fuzzolic). For corpus minimization you could do the following copy inputs from all nodes into one folder and run `afl-cmin`. 
+3. To collect **coverage** you need to run coverage binary on minimized corpus, merge `.profraw` files and export the result as `lcov` (maybe write some script for that). Then use `genhtml` to create html report.
+4. Checking **security predicates** is a Sydr feature ([paper]((https://arxiv.org/abs/2111.05770))). Though there are some similar academic papers in the wild.
+5. [casr](https://github.com/ispras/casr) is open-sourced and has integration with AFL++! You could easly use it:
+
+   casr-afl -i /path/to/afl/out/dir -o /path/to/casr/out/dir
