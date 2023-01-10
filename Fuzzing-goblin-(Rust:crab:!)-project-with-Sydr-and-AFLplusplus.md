@@ -119,7 +119,7 @@ This already is done in [Dockerfile](https://github.com/ispras/oss-sydr-fuzz/blo
 
 ## Security Predicates
 
-The idea behind security predicates shortly described in xlnt [guide](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzing-xlnt-project-with-sydr-fuzz-for-fun-and-profit). Let's check security predicates. Well, resulting corpus is still not small. I use my PC for fuzzing this example. It has 6 cores and 32GB RAM. So I'll check security predicates on subset of inputs (for example 256 inputs) using 4 Sydr jobs.
+The idea behind security predicates is shortly described in xlnt [guide](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzing-xlnt-project-with-sydr-fuzz-for-fun-and-profit). Let's check security predicates. Well, resulting corpus is still not small. I use my PC for fuzzing this example. It has 6 cores and 32GB RAM. So I'll check security predicates on subset of inputs (for example 256 inputs) using 4 Sydr jobs.
 Here I've to say that we need to build Sydr's target with `-C panic=abort`, because we don't have UBSAN&ASAN. We have `overflow-checks = true`. Without `-C panic=abort` target will silently exit and we won't know about overflow or any other panic.
 
 To check security predicates, I use this command:
