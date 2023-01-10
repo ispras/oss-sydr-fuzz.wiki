@@ -162,7 +162,6 @@ In this article I tried to shed some light on interesting aspects of fuzzing rus
 
     casr-afl -i /path/to/afl/out/dir -o /path/to/casr/out/dir
 
-
 ***
 
 Andrey Fedotov
