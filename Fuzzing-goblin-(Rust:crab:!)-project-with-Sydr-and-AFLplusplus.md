@@ -91,7 +91,7 @@ After several minutes I noticed that AFL++ and Sydr by itself found some crashes
 After 17 hours fuzzing has ended and we found 2 timeouts and 559 crashes!
 ![goblin-fuzz-end](https://user-images.githubusercontent.com/38811376/211545228-7ccc52c0-d1f7-4ebd-af36-0cdc24751587.png)
 
-I know you want to start the [casr](https://github.com/ispras/casr) as soon as possible to analyze crashes.
+I know you want to apply [casr](https://github.com/ispras/casr) as soon as possible to analyze crashes.
 _"Now don't be hasty, Master Meriadoc." (c) Treebeard_.
 
 Let's minimize the input corpus first:
