@@ -100,7 +100,7 @@ Let's minimize the input corpus first:
 
 ![goblin-cmin](https://user-images.githubusercontent.com/38811376/211545931-18b7ea56-ee2f-4e89-99a8-4969f588b2a9.png)
 
-`afl-cmin` narrowed down 14994 files to 1982. It's nice result let's collect code coverage and check security predicates before crash triage.
+`afl-cmin` narrowed down 14994 files to 1982. It's nice result, let's collect code coverage and check security predicates before crash triage.
 
 ## Coverage
 
