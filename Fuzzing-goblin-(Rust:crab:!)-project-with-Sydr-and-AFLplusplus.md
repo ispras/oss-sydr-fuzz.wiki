@@ -54,7 +54,7 @@ debug = true
 panic = 'abort'
 overflow-checks = true
 ```
-And last, but not least binary for code coverage. For this purpose we use sydr target and build it with provided command: `RUSTFLAGS="-C instrument-coverage" cargo build`.
+And last but not least, binary for code coverage. For this purpose we use sydr target and build it with provided command: `RUSTFLAGS="-C instrument-coverage" cargo build`.
 
 Good, we have learned how to prepare all needed binaries. Let's build the docker with fuzzing environment using this [instructions](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/goblin). But before we start building let's checkout some old commit in [Dockerfile](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/goblin/Dockerfile#L31) (for example `git checkout 59ec2f3c57c53aa828b6a4cb4730d1efe3e43a05`). Goblin is nice library where new crashes found by fuzzing are rapidly fixed. So, due to this change we would definitely find some crashes.
 
