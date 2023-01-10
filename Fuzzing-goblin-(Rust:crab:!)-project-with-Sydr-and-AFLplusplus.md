@@ -96,7 +96,7 @@ _"Now don't be hasty, Master Meriadoc." (c) Treebeard_.
 
 Let's minimize input corpus first:
 
-   # sydr-fuzz -c parse-afl++.toml cmin
+    # sydr-fuzz -c parse-afl++.toml cmin
 
 ![goblin-cmin](https://user-images.githubusercontent.com/38811376/211545931-18b7ea56-ee2f-4e89-99a8-4969f588b2a9.png)
 
