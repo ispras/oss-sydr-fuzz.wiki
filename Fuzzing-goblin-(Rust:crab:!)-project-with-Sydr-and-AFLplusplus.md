@@ -146,9 +146,9 @@ After deduplication we have **11** crashes splitted into **4** clusters. We also
 
 ![casrep](https://user-images.githubusercontent.com/38811376/211604686-ca580f39-8055-45f8-9634-cf32e7990e20.png)
 
-So what do we have here? There is an integer overflow. Honestly, I don't know does it affects on something or not. It looks safe for now. Maybe we need to open an issue for it.
+So what do we have here? There is an integer overflow. Honestly, I don't know does it affect something or not. It looks safe for now. Maybe we need to open an issue for it.
 
-The attentive reader will ask me: "What about two timeouts?". I've checked them. Target works slow on it, about a minute, but no infinite loops were spotted! I think we need some automation for this, hmm?
+The attentive reader will ask me: "What about two timeouts?". I've checked them. Target works slow on them, about a minute each, but no infinite loops were spotted! I think we need some automation for this, hmm?
 
 ## Conclusion
 
