@@ -152,7 +152,7 @@ The attentive reader will ask me: "What about two timeouts?". I've checked them.
 
 ## Conclusion
 
-In this article I tried to shed some light on interesting aspects of fuzzing rust :crab: projects. I showed how to use hybrid fuzzing with sydr-fuzz, minimize corpus, collect code coverage, check security predicates, and triage crashes. Though, sydr and sydr-fuzz are commercial products, and if you haven't access to them, you could try to do some parts without them.
+In this article I tried to shed some light on interesting aspects of fuzzing rust :crab: projects. I showed how to use hybrid fuzzing with sydr-fuzz, minimize corpus, collect code coverage, check security predicates, and triage crashes. Though, sydr and sydr-fuzz are commercial products, and if you don't have access to them, you could try to do some parts without them.
 
 1. **Preparing fuzz targets** are in the same way for AFL++ without sydr-fuzz and also for other symbolic executors, such as [Fuzzolic](https://github.com/season-lab/fuzzolic). Also you could build and use provided docker [container](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/goblin) for fuzzing.
 2. Starting **hybrid fuzzing** is different. You need to start some AFL++ instances manually or using some scripts. A lot of useful information about it you could get from AFL++ [docs](https://github.com/AFLplusplus/AFLplusplus/blob/stable/docs/fuzzing_in_depth.md#c-using-multiple-cores) (also how to run AFL++ with Fuzzolic). For corpus minimization you could do the following copy inputs from all nodes into one folder and run `afl-cmin`. 
