@@ -57,3 +57,47 @@ overflow-checks = true
 And last, but not least binary for code coverage. For this purpose we use sydr target and build it with provided command: `RUSTFLAGS="-C instrument-coverage" cargo build`.
 
 Good, we have learned how to prepare all needed binaries. Let's build the docker with fuzzing environment using this [instructions](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/goblin). But before we start building let's checkout some old commit in [Dockerfile](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/goblin/Dockerfile#L31) (for example `git checkout 59ec2f3c57c53aa828b6a4cb4730d1efe3e43a05`). Goblin is nice library where new crashes found by fuzzing are rapidly fixed. So, due to this change we would definitely find some crashes.
+
+## Fuzzing
+
+We are going to start hybrid fuzzing using sydr-fuzz with Sydr & AFL++. I slightly modified the [parse-afl++.toml](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/goblin/parse.toml).
+
+```toml
+exit-on-time = 3600
+
+[sydr]
+target = "/sydr_parse @@"
+jobs = 2
+
+[aflplusplus]
+target = "/afl_parse"
+args = "-i /corpus"
+jobs = 4
+
+[cov]
+target = "/cov_parse @@"
+```
+Let's have a brief look at this config file:
+
+exit-on-time - is an optional parameter that takes time in seconds. If during this time (1 hour in our case) the coverage does not increase, fuzzing is automatically terminated.
+
+I set two Sydr instances and four AFL++ instances. It's time to start the fuzzing:
+
+    $ sydr-fuzz -c parse-afl++.toml run
+
+After several minutes I noticed that AFl++ and Sydr by it self found some crashes. Let's wait till fuzzing ends.
+![sydr-crashes-found](https://user-images.githubusercontent.com/38811376/211544741-8c22f0cf-be80-46a1-ad86-8f56fbf59324.png)
+
+After 17 hours fuzzing has ended and found 2 timeouts and 559 crashes!
+![goblin-fuzz-end](https://user-images.githubusercontent.com/38811376/211545228-7ccc52c0-d1f7-4ebd-af36-0cdc24751587.png)
+
+I know you want to start the [casr](https://github.com/ispras/casr) as soon as possible to analyze crashes.
+_"Now don't be hasty, Master Meriadoc." (c) Treebeard_.
+
+Let's minimize input corpus first:
+
+   $ sydr-fuzz -c parse-afl++.toml cmin
+
+![goblin-cmin](https://user-images.githubusercontent.com/38811376/211545931-18b7ea56-ee2f-4e89-99a8-4969f588b2a9.png)
+
+`afl-cmin` narrow down 14994 files to 1982. It's nice result let's collect code coverage and check security predicates before crash triage.
