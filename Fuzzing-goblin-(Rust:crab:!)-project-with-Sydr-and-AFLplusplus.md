@@ -46,7 +46,7 @@ fn main() -> std::io::Result<()> {
     Ok(())
 }
 ```
-We just need to read input file as u8 vector and pass it to `parse` function. Build it using `RUSTFLAGS="-C panic=abort" cargo build --release`. Also, I have to mention that we build release, but we want `overflow-checks` to be enabled. It is very useful for symbolic execution, because this checks are conditional branches, that could be inverted by symbolic execution and as the result lead the target to an error state. Here is the example of [Cargo.toml](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/goblin/build-config/Cargo.toml), but you could do it via RUSTFLAGS.
+We just need to read input file as u8 vector and pass it to `parse` function. Build it using `RUSTFLAGS="-C panic=abort" cargo build --release`. Also, I have to mention that we build release, but we want `overflow-checks` to be enabled. It is very useful for symbolic execution, because these checks are conditional branches, that could be inverted by symbolic execution and as the result lead the target to an error state. Here is the example of [Cargo.toml](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/goblin/build-config/Cargo.toml), but you could do it via RUSTFLAGS.
 
 ```toml
 [profile.release]
