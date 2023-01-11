@@ -108,7 +108,7 @@ _"Now don't be hasty, Master Meriadoc." (c) Treebeard_.
     # sydr-fuzz -c parse.toml cov-export -- -format=lcov > parse.lcov
     # genhtml --ignore-errors source -o parse_html parse.lcov
 
-Вот какой вывод вы получили:
+Вот какой вывод мы получили:
 ![sydr-fuzz-cov](https://user-images.githubusercontent.com/38811376/211549244-7fff1542-1996-456a-b152-61cac1f65fc3.png)
 
     # export PATH=/root/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/:$PATH
