@@ -137,7 +137,7 @@ _"Now don't be hasty, Master Meriadoc." (c) Treebeard_.
 
     # sydr-fuzz  -c parse-afl++.toml casr
 
-Из репозитория [casr](https://github.com/ispras/casr) вы можете узнать больше о `casr` или из другого моего [гайда](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzzing-FreeImage-project-with-Sydr-and-AFLplusplus#crash-triage).
+Вы можете узнать больше о `casr` из репозитория [casr](https://github.com/ispras/casr) или из другого моего [гайда](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzzing-FreeImage-project-with-Sydr-and-AFLplusplus#crash-triage).
 
 Давайте посмотрим, что нам выдал casr:
 ![casr-results](https://user-images.githubusercontent.com/38811376/211601898-64921e3b-3131-4e8c-ada8-8eaa3dca574e.png)
