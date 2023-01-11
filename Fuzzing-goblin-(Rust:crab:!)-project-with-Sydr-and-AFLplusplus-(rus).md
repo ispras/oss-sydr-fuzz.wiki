@@ -122,7 +122,7 @@ _"Now don't be hasty, Master Meriadoc." (c) Treebeard_.
 
 Для проверки предикатов безопасности я буду использовать следующую команду:
 
- # sydr-fuzz  -c parse-afl++.toml security -j 4 --runs 256
+    # sydr-fuzz  -c parse-afl++.toml security -j 4 --runs 256
 
 По прошествии некоторого времени, Sydr что-то нашёл. Давайте подождём когда проверка доработает до конца.
 ![security-crash](https://user-images.githubusercontent.com/38811376/211556574-190ffe6f-da75-4cdc-b305-ba7ff7c3e960.png)
