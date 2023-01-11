@@ -22,7 +22,7 @@ fn main() {
 ```
 Как и для libFuzzer'а мы собираем цель с флагом `-C panic=abort` с помощью следующей команды: `RUSTFLAGS="-C panic=abort" cargo afl build --release`. 
 
-Теперь передейдём к сборки цели для Sydr. Тут тоже всё легко. Вот пример цели [parse](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/goblin/sydr_parse.rs) для Sydr.
+Теперь перейдём к сборке цели для Sydr. Тут тоже всё легко. Вот пример цели [parse](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/goblin/sydr_parse.rs) для Sydr.
 
 ```rust
 extern crate goblin;
