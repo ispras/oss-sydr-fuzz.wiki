@@ -5,3 +5,4 @@
 * [[Fuzzzing FreeImage project with Sydr and AFLplusplus]]
 * [[Fuzzzing FreeImage project with Sydr and AFLplusplus (rus)]]
 * [[Fuzzing goblin (Rust:crab:!) project with Sydr and AFLplusplus]]
+* [[Fuzzing goblin (Rust:crab:!) project with Sydr and AFLplusplus (rus)]]
