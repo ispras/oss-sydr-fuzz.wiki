@@ -113,7 +113,7 @@ _"Now don't be hasty, Master Meriadoc." (c) Treebeard_.
 
     # export PATH=/root/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/:$PATH
 
-Это уже сделано в Dockerfile](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/goblin/Dockerfile#L58). Нам нужно это изменение чтобы sydr-fuzz использовал тотже самый тулчейн llvm, с помощью которого происходила сборка цели под покрытие. В результате получаем покрытие по исходному коду, которые можно смотреть.
+Это уже сделано в [Dockerfile](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/goblin/Dockerfile#L58). Нам нужно это изменение чтобы sydr-fuzz использовал тотже самый тулчейн llvm, с помощью которого происходила сборка цели под покрытие. В результате получаем покрытие по исходному коду, которые можно смотреть.
 ![lcov-report](https://user-images.githubusercontent.com/38811376/211552333-98188708-262a-4ef4-adb9-0e9ac966ea32.png)
 
 ## Предикаты безопасности
