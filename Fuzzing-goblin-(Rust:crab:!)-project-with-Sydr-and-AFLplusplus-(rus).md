@@ -103,7 +103,7 @@ _"Now don't be hasty, Master Meriadoc." (c) Treebeard_.
 
 ## Покрытие
 
-`sydr-fuzz` предоставляет удобный способ сбора покрытия также и для проектов на языке rust. давайте попробуем.
+`sydr-fuzz` предоставляет удобный способ сбора покрытия также и для проектов на языке rust. Давайте попробуем.
 
     # sydr-fuzz -c parse.toml cov-export -- -format=lcov > parse.lcov
     # genhtml --ignore-errors source -o parse_html parse.lcov
