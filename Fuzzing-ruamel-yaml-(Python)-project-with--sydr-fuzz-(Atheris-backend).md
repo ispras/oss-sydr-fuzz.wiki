@@ -57,3 +57,23 @@ atheris.Setup(sys.argv, TestOneInput)
 atheris.Fuzz()
 ```
 As for build, we could just use `pip install .` from project directory and install instrumented project in our fuzzing environment. Ok, let's build [docker container](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/ruamel-yaml) and start fuzzing!
+
+## Fuzzing
+Before we begin, let's look at [yaml_fuzzer.toml](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/ruamel-yaml/yaml_fuzzer.toml):
+
+```toml
+
+exit-on-time = 3600
+
+[atheris]
+path = "/yaml_fuzzer.py"
+args = "/corpus -dict=yaml.dict -jobs=1000 -workers=4"
+```
+It's pretty simple.
+
+**exit-on-time** - is an optional parameter that takes time in seconds. If during this time (1 hour in our case) the coverage does not increase, fuzzing is automatically terminated.
+
+I'll use 4 workers for fuzzing till 1000 crashes is found or exit-on-time is triggered. Let's start fuzzing with this command:
+
+    # sydr-fuzz -c yaml_fuzzer.toml run
+
