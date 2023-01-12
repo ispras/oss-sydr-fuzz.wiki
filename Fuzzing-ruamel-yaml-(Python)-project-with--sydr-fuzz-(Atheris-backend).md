@@ -50,7 +50,7 @@ def main():
 if __name__ == "__main__":
   main()
 ```
-First, we define which modules we want to instrument. There is also an ability to instrument everything: `atheris.instrument_all()`. It might be useful when your project has many dependencies. Then we need to implement `def TestOneInput(input_bytes):`, this is similar `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` for C/C++. It is important to catch exceptions that are thrown by target function. But you need to catch only those exceptions, that are specified by developers or function throws them directly. For example, [IndexError](https://docs.python.org/3/library/exceptions.html#IndexError)  doesn't need to be catched if it is not specified in documentation. Atheris catches it as a crash. At last, we need to write some code to start fuzzing process:
+First, we define which modules we want to instrument. There is also an ability to instrument everything: `atheris.instrument_all()`. It might be useful when your project has many dependencies. Then we need to implement `def TestOneInput(input_bytes)`, this is similar to `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` for C/C++. It is important to catch exceptions that are thrown by the target function. But you need to catch only those exceptions that are specified by developers or that the function throws directly. For example, [IndexError](https://docs.python.org/3/library/exceptions.html#IndexError) doesn't need to be caught if it is not specified in documentation. Atheris catches it as a crash. At last, we need to write some code to start fuzzing process:
 
 ```python
 atheris.Setup(sys.argv, TestOneInput)
