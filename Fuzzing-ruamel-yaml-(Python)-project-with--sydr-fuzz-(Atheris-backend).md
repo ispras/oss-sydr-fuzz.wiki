@@ -88,7 +88,7 @@ I'll use 4 workers for fuzzing till 1000 crashes is found or exit-on-time is tri
 [2023-01-11 17:22:55] [INFO] [ATHERIS]    last new find : 0 days, 0 hrs, 0 min, 8 sec                                                                                                                              
 [2023-01-11 17:22:57] [INFO] #1268      INITED cov: 1178 ft: 5265 corp: 477/60Kb exec/s: 181 rss: 710Mb
 ```
-After some amount of time we found some crashes. Let's wait till fuzzing is finished.
+After some amount of time we have found some crashes. Let's wait till fuzzing is finished.
 
 ```
 [2023-01-11 19:21:27] [INFO] Uncaught Python exception: KeyError: (2, 1) /fuzz/yaml_fuzzer-out/crashes/crash-1f71bdb8cbba856923a45f50c7873bdb7ef64e2d
@@ -120,7 +120,7 @@ Let's minimize corpus first:
 [2023-01-11 20:31:04] [INFO] MERGE-OUTER: consumed 0Mb (120Mb rss) to parse the control file
 [2023-01-11 20:31:04] [INFO] MERGE-OUTER: 913 new files with 7301 new features added; 1249 new coverage edges
 ```
-We've narrowed 8719 files to 913 files, nice! Now we could collect the code coverage!
+We've narrowed 8719 files to 913 files, nice! Now we can collect the code coverage!
 
 ## Coverage
 
