@@ -50,3 +50,10 @@ def main():
 if __name__ == "__main__":
   main()
 ```
+First, we define which modules we want to instrument. There is also an ability to instrument everything: `atheris.instrument_all()`. It might be useful when you project has many dependencies. Then we need to implement `def TestOneInput(input_bytes):`, this is similar `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` for C/C++. It is important to catch exceptions that are thrown by target function. But you need to catch only those exceptions, that are specified by developers or function throws them directly. For example, [IndexError](https://docs.python.org/3/library/exceptions.html#IndexError)  doesn't need to be catched if it is not specified in documentation. Atheris catches it as a crash. At last, we need to write some code to start fuzzing process:
+
+```python
+atheris.Setup(sys.argv, TestOneInput)
+atheris.Fuzz()
+```
+As for build, we could just use `pip install .` from project directory and install instrumented project in our fuzzing environment. Ok, let's build [docker container](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/ruamel-yaml) and start fuzzing!
