@@ -211,5 +211,9 @@ An unhandled exception is occurred while converting string to float. Looks like 
 
 ## Conclusion
 
+In conclusion I want to say that Atheris is a cool fuzzer for Python code. Sydr-fuzz  interface is neat. And of course [casr](https://github.com/ispras/casr), that could triage crashes for Python, it helps a lot!
 
+***
+
+Andrey Fedotov
 
