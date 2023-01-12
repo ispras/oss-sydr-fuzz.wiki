@@ -144,3 +144,72 @@ Good, we've got the coverage, let's look at it and move on further!
 
 ## Crash Triage
 
+As I said before, I'll [casr](https://github.com/ispras/casr) via `sydr-fuzz casr` subcommand for crash triage:
+
+    # sydr-fuzz -c yaml_fuzzer.toml casr
+
+You can learn more about casr from it's [repository](https://github.com/ispras/casr) or from my other fuzzing [tutorial](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzzing-FreeImage-project-with-Sydr-and-AFLplusplus#crash-triage).
+
+Let's look at casr output:
+
+```
+[2023-01-11 20:47:14] [INFO] Casr-cluster: deduplication of casr reports...
+[2023-01-11 20:47:16] [INFO] Reports before deduplication: 407; after: 16
+[2023-01-11 20:47:16] [INFO] Casr-cluster: clustering casr reports...
+[2023-01-11 20:47:16] [INFO] Reports before clustering: 16. Clusters: 8
+[2023-01-11 20:47:16] [INFO] Copying inputs...
+[2023-01-11 20:47:16] [INFO] Done!
+[2023-01-11 20:47:16] [INFO] ==> <cl1>
+[2023-01-11 20:47:16] [INFO] Crash: /fuzz/yaml_fuzzer-out/casr/cl1/crash-bf5829959ccf0211640314bb30de19bc9bafdeb3
+[2023-01-11 20:47:16] [INFO]   casr-python: UNDEFINED: KeyError: /usr/local/lib/python3.8/dist-packages/ruamel/yaml/resolver.py:361
+[2023-01-11 20:47:16] [INFO]   Similar crashes: 1
+[2023-01-11 20:47:16] [INFO] Cluster summary -> KeyError: 1
+[2023-01-11 20:47:16] [INFO] ==> <cl2>
+[2023-01-11 20:47:16] [INFO] Crash: /fuzz/yaml_fuzzer-out/casr/cl2/crash-e126eb63b0bc1aefac72c3f56dea8484577f1007
+[2023-01-11 20:47:16] [INFO]   casr-python: UNDEFINED: RecursionError: /usr/local/lib/python3.8/dist-packages/ruamel/yaml/events.py:78
+[2023-01-11 20:47:16] [INFO]   Similar crashes: 1
+[2023-01-11 20:47:16] [INFO] Cluster summary -> RecursionError: 1
+[2023-01-11 20:47:16] [INFO] ==> <cl3>
+[2023-01-11 20:47:16] [INFO] Crash: /fuzz/yaml_fuzzer-out/casr/cl3/crash-017ee5d1bb2bee51263f083eb12a60711a3c84f1
+[2023-01-11 20:47:16] [INFO]   casr-python: UNDEFINED: KeyError: /usr/local/lib/python3.8/dist-packages/ruamel/yaml/resolver.py:361
+[2023-01-11 20:47:16] [INFO]   Similar crashes: 4
+[2023-01-11 20:47:16] [INFO] Cluster summary -> KeyError: 4
+[2023-01-11 20:47:16] [INFO] ==> <cl4>
+[2023-01-11 20:47:16] [INFO] Crash: /fuzz/yaml_fuzzer-out/casr/cl4/crash-3637416d80df3c5961e05b0bd459b79009e2a182
+[2023-01-11 20:47:16] [INFO]   casr-python: UNDEFINED: KeyError: /usr/local/lib/python3.8/dist-packages/ruamel/yaml/resolver.py:361
+[2023-01-11 20:47:16] [INFO]   Similar crashes: 2
+[2023-01-11 20:47:16] [INFO] Cluster summary -> KeyError: 2
+[2023-01-11 20:47:16] [INFO] ==> <cl5>
+[2023-01-11 20:47:16] [INFO] Crash: /fuzz/yaml_fuzzer-out/casr/cl5/crash-01ae8831870d95a5be5898dd17457235b851bfdf
+[2023-01-11 20:47:16] [INFO]   casr-python: UNDEFINED: KeyError: /usr/local/lib/python3.8/dist-packages/ruamel/yaml/resolver.py:361
+[2023-01-11 20:47:16] [INFO]   Similar crashes: 4
+[2023-01-11 20:47:16] [INFO] Cluster summary -> KeyError: 4
+[2023-01-11 20:47:16] [INFO] ==> <cl6>
+[2023-01-11 20:47:16] [INFO] Crash: /fuzz/yaml_fuzzer-out/casr/cl6/crash-0ea90a02b95f99e850b036e49419a43103a54149
+[2023-01-11 20:47:16] [INFO]   casr-python: UNDEFINED: ValueError: /usr/local/lib/python3.8/dist-packages/ruamel/yaml/constructor.py:533
+[2023-01-11 20:47:16] [INFO]   Similar crashes: 1
+[2023-01-11 20:47:16] [INFO] Crash: /fuzz/yaml_fuzzer-out/casr/cl6/crash-988f305721849b6a75af3b3f424b4593901630c3
+[2023-01-11 20:47:16] [INFO]   casr-python: UNDEFINED: ValueError: /usr/local/lib/python3.8/dist-packages/ruamel/yaml/constructor.py:498
+[2023-01-11 20:47:16] [INFO]   Similar crashes: 1
+[2023-01-11 20:47:16] [INFO] Cluster summary -> ValueError: 2
+[2023-01-11 20:47:16] [INFO] ==> <cl7>
+[2023-01-11 20:47:16] [INFO] Crash: /fuzz/yaml_fuzzer-out/casr/cl7/crash-3f369c580ac61eded9d05eb06bc1ad6d0e90bfe1
+[2023-01-11 20:47:16] [INFO]   casr-python: UNDEFINED: ValueError: /usr/local/lib/python3.8/dist-packages/ruamel/yaml/constructor.py:498
+[2023-01-11 20:47:16] [INFO]   Similar crashes: 1
+[2023-01-11 20:47:16] [INFO] Cluster summary -> ValueError: 1
+[2023-01-11 20:47:16] [INFO] ==> <cl8>
+[2023-01-11 20:47:16] [INFO] Crash: /fuzz/yaml_fuzzer-out/casr/cl8/crash-05451dc00f42aa97a064d2e08153bb84af113717
+[2023-01-11 20:47:16] [INFO]   casr-python: UNDEFINED: TypeError: /usr/local/lib/python3.8/dist-packages/ruamel/yaml/constructor.py:273
+[2023-01-11 20:47:16] [INFO]   Similar crashes: 1
+[2023-01-11 20:47:16] [INFO] Cluster summary -> TypeError: 1
+[2023-01-11 20:47:16] [INFO] SUMMARY -> RecursionError: 1 KeyError: 11 ValueError: 3 TypeError: 1
+[2023-01-11 20:47:16] [INFO] Crashes and Casr reports are saved in /fuzz/yaml_fuzzer-out/casr
+```
+After deduplication we have **16** crashes splitted into **8** clusters. Nice, now we could get down to manual analysis. Let's look at some report, for example from `cl6`:
+![casrep](https://user-images.githubusercontent.com/38811376/212063471-4e147217-913c-4c0f-b5df-136c0e29dee6.png)
+An unhandled exception is occurred while converting string to float. Looks like an issue:).
+
+## Conclusion
+
+
+
