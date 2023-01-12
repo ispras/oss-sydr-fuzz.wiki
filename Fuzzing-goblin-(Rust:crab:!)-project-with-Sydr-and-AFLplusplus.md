@@ -131,7 +131,7 @@ After some time Sydr has found something. Let's wait till security predicates ch
 Security predicates check is finished. We have found one more crash. Now we have 560 crashes to analyze.
 ![security-end](https://user-images.githubusercontent.com/38811376/211597408-82ed64f1-b112-4866-9998-c595a29c9d68.png)
 
-## Crash triage
+## Crash Triage
 
 At last, it's time for crash triage! For crash triage I use [casr](https://github.com/ispras/casr) via `sydr-fuzz casr` subcommand:
 
