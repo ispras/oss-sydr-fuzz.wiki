@@ -124,5 +124,23 @@ We've narrowed 8719 files to 913 files, nice! Now we could collect the code cove
 
 ## Coverage
 
+For code coverage we use well known [coverage](https://coverage.readthedocs.io/en/7.0.5/) python module and this [instruction](https://github.com/google/atheris#visualizing-python-code-coverage) from Atheris GitHub. Of course, we've wrapped it into `sydr-fuzz pycov` subcommand. Let's get html coverage report:
 
- 
+    # sydr-fuzz -c yaml_fuzzer.toml pycov html
+
+```
+[2023-01-11 20:37:47] [INFO] Running pycov html "/fuzz/yaml_fuzzer.toml"
+[2023-01-11 20:37:47] [INFO] Collecting coverage data for each file in corpus: /fuzz/yaml_fuzzer-out/corpus
+[2023-01-11 20:37:47] [INFO] Saving coverage data to /fuzz/yaml_fuzzer-out/coverage/html/.coverage
+[2023-01-11 20:37:47] [INFO] Using LD_PRELOAD="/usr/local/lib/python3.8/dist-packages/asan_with_fuzzer.so"
+[2023-01-11 20:37:47] [INFO] ASAN_OPTIONS="abort_on_error=1,detect_leaks=0,malloc_context_size=0,symbolize=0,allocator_may_return_null=1"
+[2023-01-11 20:37:47] [INFO] Collecting coverage: "coverage" "run" "/yaml_fuzzer.py" "-atheris_runs=914"
+[2023-01-11 20:37:51] [INFO] Running coverage html: "coverage" "html" "-d" "/fuzz/yaml_fuzzer-out/coverage/html" "--data-file=/fuzz/yaml_fuzzer-out/coverage/html/.coverage"
+Wrote HTML report to /fuzz/yaml_fuzzer-out/coverage/html/index.html
+```
+Good, we've got the coverage, let's look at it and move on further!
+
+![cov-html](https://user-images.githubusercontent.com/38811376/212059148-82c7efe3-6b40-4638-a15e-1752fa136f99.png)
+
+## Crash Triage
+
