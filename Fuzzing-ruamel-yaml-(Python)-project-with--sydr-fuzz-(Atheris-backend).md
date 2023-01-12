@@ -4,7 +4,7 @@ In this article I'll share my experience of fuzzing Python projects. For this pu
 
 ## Preparing Fuzz Target
 
-[Atheris](https://github.com/google/atheris) github page has a nice instruction about how to install and use it. We will fuzz [yaml project](https://github.com/google/atheris/tree/master/example_fuzzers/yaml_fuzzer) from it's examples. There is a [docker container](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/ruamel-yaml) already prepared for building with all needed fuzzing environment. I'll for my fuzzing experiments, but for now let's look more precisely at fuzz target and and build script.
+[Atheris](https://github.com/google/atheris) github page has a nice instruction about how to install and use it. We will fuzz [yaml project](https://github.com/google/atheris/tree/master/example_fuzzers/yaml_fuzzer) from it's examples. There is a [docker container](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/ruamel-yaml) already prepared for building with all needed fuzzing environment. I'll use it for my fuzzing experiments, but for now let's look more precisely at fuzz target and and build script.
 
 ```python
 import atheris
