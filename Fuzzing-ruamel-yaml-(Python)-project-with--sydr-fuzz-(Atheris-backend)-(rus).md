@@ -141,7 +141,7 @@ args = "/corpus -dict=yaml.dict -jobs=1000 -workers=4"
 [2023-01-11 20:37:51] [INFO] Running coverage html: "coverage" "html" "-d" "/fuzz/yaml_fuzzer-out/coverage/html" "--data-file=/fuzz/yaml_fuzzer-out/coverage/html/.coverage"
 Wrote HTML report to /fuzz/yaml_fuzzer-out/coverage/html/index.html
 ```
-Прекрасно, теперь у нас есть покртие по исходному коду, давайте на него посмотрим и двинемся дальше!
+Прекрасно, теперь у нас есть покрытие по исходному коду, давайте на него посмотрим и двинемся дальше!
 
 ![cov-html](https://user-images.githubusercontent.com/38811376/212059148-82c7efe3-6b40-4638-a15e-1752fa136f99.png)
 
