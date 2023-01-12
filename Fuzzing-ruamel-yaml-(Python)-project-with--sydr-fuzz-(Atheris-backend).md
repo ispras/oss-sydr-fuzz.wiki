@@ -124,7 +124,7 @@ We've narrowed 8719 files to 913 files, nice! Now we can collect the code covera
 
 ## Coverage
 
-For code coverage we use well known [coverage](https://coverage.readthedocs.io/en/7.0.5/) python module and this [instruction](https://github.com/google/atheris#visualizing-python-code-coverage) from Atheris GitHub. Of course, we've wrapped it into `sydr-fuzz pycov` subcommand. Let's get html coverage report:
+For code coverage we use well-known [coverage](https://coverage.readthedocs.io/en/7.0.5/) python module and this [instruction](https://github.com/google/atheris#visualizing-python-code-coverage) from Atheris GitHub. Of course, we've wrapped it into `sydr-fuzz pycov` subcommand. Let's get html coverage report:
 
     # sydr-fuzz -c yaml_fuzzer.toml pycov html
 
@@ -144,7 +144,7 @@ Good, we've got the coverage, let's look at it and move on further!
 
 ## Crash Triage
 
-As I said before, I'll [casr](https://github.com/ispras/casr) via `sydr-fuzz casr` subcommand for crash triage:
+As I said before, I'll use [casr](https://github.com/ispras/casr) via `sydr-fuzz casr` subcommand for crash triage:
 
     # sydr-fuzz -c yaml_fuzzer.toml casr
 
@@ -205,13 +205,13 @@ Let's look at casr output:
 [2023-01-11 20:47:16] [INFO] SUMMARY -> RecursionError: 1 KeyError: 11 ValueError: 3 TypeError: 1
 [2023-01-11 20:47:16] [INFO] Crashes and Casr reports are saved in /fuzz/yaml_fuzzer-out/casr
 ```
-After deduplication we have **16** crashes splitted into **8** clusters. Nice, now we could get down to manual analysis. Let's look at some report, for example from `cl6`:
+After deduplication we have **16** crashes splitted into **8** clusters. Nice, now we can get down to manual analysis. Let's look at some report, for example from `cl6`:
 ![casrep](https://user-images.githubusercontent.com/38811376/212063471-4e147217-913c-4c0f-b5df-136c0e29dee6.png)
-An unhandled exception is occurred while converting string to float. Looks like an issue:).
+An unhandled exception has occurred while converting string to float. Looks like an issue:).
 
 ## Conclusion
 
-In conclusion I want to say that Atheris is a cool fuzzer for Python code. Sydr-fuzz  interface is neat. And of course [casr](https://github.com/ispras/casr), that could triage crashes for Python, it helps a lot!
+In conclusion I want to say that Atheris is a cool fuzzer for Python code. Sydr-fuzz interface is neat. And of course [casr](https://github.com/ispras/casr), that could triage crashes for Python, it helps a lot!
 
 ***
 
