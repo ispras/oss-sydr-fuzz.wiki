@@ -73,7 +73,7 @@ It's pretty simple.
 
 **exit-on-time** - is an optional parameter that takes time in seconds. If during this time (1 hour in our case) the coverage does not increase, fuzzing is automatically terminated.
 
-I'll use 4 workers for fuzzing till 1000 crashes is found or exit-on-time is triggered. Let's start fuzzing with this command:
+I'll use 4 workers for fuzzing till 1000 crashes are found or exit-on-time is triggered. Let's start fuzzing with this command:
 
     # sydr-fuzz -c yaml_fuzzer.toml run
 
