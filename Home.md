@@ -8,3 +8,4 @@
 * [[Fuzzing goblin (Rust:crab:!) project with Sydr and AFLplusplus (rus)]]
 * [[Fuzzing ruamel-yaml (Python) project with  sydr-fuzz (Atheris backend)]]
 * [[Fuzzing ruamel-yaml (Python) project with  sydr-fuzz (Atheris backend) (rus)]]
+* [[Fuzzing golang/image (Go) project with  sydr-fuzz (go-fuzz backend)]]
