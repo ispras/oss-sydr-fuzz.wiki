@@ -32,3 +32,15 @@ func FuzzWebp(data []byte) int {
     return 1
 }
 ```
+I slightly modified the fuzz target using image-rs webp [target](https://github.com/image-rs/image/blob/master/fuzz-afl/fuzzers/fuzz_webp.rs):
+
+```go
+if cfg.Width*cfg.Height > 4000000 { // originally 1e6
+```
+To build fuzz target we can use just use `go-fuzz-build` with `-libfuzzer` option:
+
+```bash
+go-fuzz-build -libfuzzer -func=FuzzWebp -o webp.a
+clang -fsanitize=fuzzer webp.a -o fuzz_webp
+```
+ 
