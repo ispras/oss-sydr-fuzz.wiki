@@ -1,3 +1,34 @@
 ## Introduction
 
 In this article we will try to apply hybrid fuzzing tool **sydr-fuzz** for fuzzing Go projects. Sydr-fuzz combines the power of [Sydr](https://arxiv.org/abs/2011.09269) - dynamic symbolic execution tool and [AFLplusplus](https://github.com/AFLplusplus/AFLplusplus). It also supports another fuzzing engine [libFuzzer](https://llvm.org/docs/LibFuzzer.html), which we will use. We are lucky, [go-fuzz](https://github.com/dvyukov/go-fuzz) has libFuzzer support, so we could try to use it as libFuzzer engine in sydr-fuzz. In this guide we will focus on preparing targets for go-fuzz(libFuzzer), Sydr, and code coverage. We will do hybrid fuzzing using Sydr & go-fuzz and then we will collect code coverage. Also, we will use our crash triage tool [casr](https://github.com/ispras/casr), and apply **Sydr** to check [security predicates](https://arxiv.org/abs/2111.05770) for finding interesting bugs using symbolic execution techniques. And of course, I'll focus on some interesting cases that I met during my experience in fuzzing Go projects.
+
+## Preparing Fuzz Target
+
+Image decoders such as [golang/image](https://github.com/golang/image) is a nice target to apply fuzzing. Before I start, there is already prepared for building docker [container](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/image-go) with all fuzz environment: targets for go-fuzz, Sydr, and code coverage.
+
+[go-fuzz](https://github.com/dvyukov/go-fuzz) has detailed instruction how to build fuzz targets and start fuzzing. Also there is a nice [go-fuzz-corpus](https://github.com/dvyukov/go-fuzz-corpus) repository where you can find fuzz targets and initial corpus. In this repository there are fuzz targets for golang/image project (png, webp, tiff, jpeg, etc.). According to go-fuzz project manual we could just build fuzz target from go-fuzz-corpus repository, but let's just borrow fuzz targets and pretend that we write them from scratch.
+
+Okay, let's write fuzz target for **webp** decoder. First, I clone `golang/image` repository and create `fuzz.go` file there with the following contents:
+
+```go
+package image
+
+import (
+	"bytes"
+	"golang.org/x/image/webp"
+)
+
+func FuzzWebp(data []byte) int {
+    cfg, err := webp.DecodeConfig(bytes.NewReader(data))
+    if err != nil {
+       return 0
+    }
+    if cfg.Width*cfg.Height > 4000000 {
+       return 0
+    }
+    if _, err := webp.Decode(bytes.NewReader(data)); err != nil {
+       return 0
+    }
+    return 1
+}
+```
