@@ -141,9 +141,9 @@ The idea behind security predicates is shortly described in xlnt [guide](https:/
 
 ## Coverage
 
-As I told before, collecting coverage is a real pain when you fuzz Go projects using go-fuzz libFuzzer mode. There is a lot of code in OSS-Fuzz to support code coverage collection for go-fuzz libFuzzer, but we need OSS-Fuzz infrastructure (docker images, scripts, etc). Coverage collection works for go tests and for fuzzing with [gofuzz](https://github.com/google/gofuzz). For some period of time I was seeking the solution for my case: I have an input corpus after fuzzing go-fuzz (libFuzzer), I want to collect coverage on this corpus. I noticed, that `go-fuzz` tool have an interesting option `-dumpcover`. It updates coverage profile every new input is found during fuzzing campaign. What if we use the our output corpus from fuzzing with go-fuzz (libFuzzer) as input corpus for go-fuzz and ask to `dumpcover`? Let's try!
+As I told before, collecting coverage is a real pain when you fuzz Go projects using go-fuzz libFuzzer mode. There is a lot of code in OSS-Fuzz to support code coverage collection for go-fuzz libFuzzer, but we need OSS-Fuzz infrastructure (docker images, scripts, etc). Coverage collection works for go tests and for fuzzing with [gofuzz](https://github.com/google/gofuzz). For some period of time I was seeking the solution for my case: I have an input corpus after fuzzing go-fuzz (libFuzzer), I want to collect coverage on this corpus. I noticed, that `go-fuzz` tool have an interesting option `-dumpcover`. It updates coverage profile every new input found during fuzzing campaign. What if we use our output corpus from fuzzing with go-fuzz (libFuzzer) as input corpus for go-fuzz and ask to `dumpcover`? Let's try!
 
-First I'll prepare the initial corpus for go-fuzz in image project root directory:
+First I'll prepare the initial corpus for go-fuzz in `golang/image` project root directory:
 
 ```
 # cp -r /fuzz/webp-out/corpus /image/corpus
@@ -155,7 +155,7 @@ Then I'll build go-fuzz fuzz target:
 # go-fuzz-build -func=FuzzWebp -o fuzz_webp.zip
 ```
 
-At last, we start fuzing for coverage:
+At last, we start fuzzing for coverage:
 
 ```
 # go-fuzz -bin=fuzz_webp.zip  -dumpcover
@@ -185,12 +185,12 @@ So we could see that go-fuzz imported our corpus (831 files) and created a `cove
 cover: inconsistent NumStmt: changed from 0 to 1
 ```
 
-There is a problem in go-fuzz, when it dups coverage. Let's try a proposed [fix](https://github.com/dvyukov/go-fuzz/issues/170) with sed:
+There is a problem in go-fuzz, when it dumps coverage. Let's try a proposed [fix](https://github.com/dvyukov/go-fuzz/issues/170) with sed:
 
 ```
 # sed -i '/0.0,1.1/d' coverprofile
 ```
-Runing go tool cover again:
+Running go tool cover again:
 
 ```
 # go tool cover -html=coverprofile
