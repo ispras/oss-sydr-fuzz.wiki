@@ -139,6 +139,9 @@ The idea behind security predicates is shortly described in xlnt [guide](https:/
 # sydr-fuzz  -c web.toml security -j 64
 ```
 
+![image-go-security](https://user-images.githubusercontent.com/38811376/222772298-4e054736-6a05-41c2-b836-c02e658ce4bf.png)
+To my regret, no new crashes were found, moving on.
+
 ## Coverage
 
 As I told before, collecting coverage is a real pain when you fuzz Go projects using go-fuzz libFuzzer mode. There is a lot of code in OSS-Fuzz to support code coverage collection for go-fuzz libFuzzer, but we need OSS-Fuzz infrastructure (docker images, scripts, etc). Coverage collection works for go tests and for fuzzing with [gofuzz](https://github.com/google/gofuzz). For some period of time I was seeking the solution for my case: I have an input corpus after fuzzing go-fuzz (libFuzzer), I want to collect coverage on this corpus. I noticed, that `go-fuzz` tool have an interesting option `-dumpcover`. It updates coverage profile every new input found during fuzzing campaign. What if we use our output corpus from fuzzing with go-fuzz (libFuzzer) as input corpus for go-fuzz and ask to `dumpcover`? Let's try!
