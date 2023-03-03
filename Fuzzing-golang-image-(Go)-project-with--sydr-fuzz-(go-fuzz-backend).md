@@ -139,7 +139,17 @@ The idea behind security predicates is shortly described in xlnt [guide](https:/
 # sydr-fuzz  -c web.toml security -j 64
 ```
 
-![image-go-security](https://user-images.githubusercontent.com/38811376/222772298-4e054736-6a05-41c2-b836-c02e658ce4bf.png)
+```
+[INFO] [RESULTS] Security predicates results are saved in /fuzz/webp-out/security                                                                                                            
+[INFO] [RESULTS] Verified errors are saved in /fuzz/webp-out/security-verified                                                                                                               
+[INFO] [RESULTS] Unique errors are saved in /fuzz/webp-out/security-unique                                                                                                                   
+[INFO] [RESULTS] Security total/verified/unique: 3964/0/0                                                                                                                                    
+[INFO] [RESULTS] Unverified intoverflow/bounds/zerodiv/null/negsize: 3938/26/0/0/0                                                                                                           
+[INFO] [RESULTS] Verified intoverflow/bounds/zerodiv/null/negsize: 0/0/0/0/0                                                                                                                 
+[INFO] [RESULTS] Unique intoverflow/bounds/zerodiv/null/negsize : 0/0/0/0/0                                                                                                                  
+[INFO] [RESULTS] oom/leak/timeout/crash: 37/0/0/81                                                                                                                                           
+[INFO] [RESULTS] Crashes are saved in /fuzz/webp-out/crashes
+```
 To my regret, no new crashes were found, moving on.
 
 ## Coverage
@@ -202,5 +212,3 @@ HTML output written to /tmp/cover2240572277/coverage.html
 Oh my God, we've got the coverage, let's take a look!
 
 ![image-go-cov](https://user-images.githubusercontent.com/38811376/222749727-33fff27a-8099-480a-b418-e3546815ad68.png)
-
-
