@@ -65,7 +65,7 @@ func main() {
 ```bash
 cd cmd/sydr_webp && go build
 ```
-Nice, we've got `sydr_webp` binary for Sydr. It remains for us to build the binary for collecting coverage. It's took a lot of time for me to investigate how to do it. We don't have nice options such as: `"-C instrument-coverage"` for Rust, or `"-fprofile-instr-generate -fcoverage-mapping"` for C/C++. In [OSS-Fuzz](https://github.com/google/oss-fuzz) is done a lot work for that, but I can't use their work outside OSS-Fuzz environment. I found some nice hack suitable for me and hybrid fuzzing approach that I use. Let's talk about it later in [Coverage](# Coverage) section. Before we start fuzzing let's build docker [container](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/image-go) first.
+Nice, we've got `sydr_webp` binary for Sydr. It remains for us to build the binary for collecting coverage. It's took a lot of time for me to investigate how to do it. We don't have nice options such as: `"-C instrument-coverage"` for Rust, or `"-fprofile-instr-generate -fcoverage-mapping"` for C/C++. In [OSS-Fuzz](https://github.com/google/oss-fuzz) is done a lot work for that, but I can't use their work outside OSS-Fuzz environment. I found some nice hack suitable for me and hybrid fuzzing approach that I use. Let's talk about it later in [Coverage](#coverage) section. Before we start fuzzing let's build docker [container](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/image-go) first.
 
 ## Fuzzing
 
