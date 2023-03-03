@@ -130,3 +130,12 @@ Before we go further, let's minimize the input corpus:
 ```
 
 Minimization narrowed down 4760 files to 831, good. Let's try to check security predicates!
+
+## Security Predicates
+
+The idea behind security predicates is shortly described in xlnt [guide](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzing-xlnt-project-with-sydr-fuzz-for-fun-and-profit). Security predicates are intended to find integer overflows, oobs, and division's by zero. To check if result is true positive, sydr-fuzz verifies generated inputs on sanitizers (ASAN, UBSAN). Integer overflows often doesn't lead program to crash. So, building target with UBSAN is strongly recommended when you using security predicates. But, unfortunately for Go I haven't find any ability to build target with UBSAN. Also, there is no `overflow-checks = true` option that we have for Rust projects. Anyway, let's check security predicates, maybe we will get the new crashes.
+
+```
+# sydr-fuzz  -c web.toml security -j 64
+```
+
