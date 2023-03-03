@@ -65,7 +65,7 @@ func main() {
 ```bash
 cd cmd/sydr_webp && go build
 ```
-Nice, we've got `sydr_webp` binary for Sydr. It remains for us to build the binary for collecting coverage. It's took a lot of time for me to investigate how to do it. We don't have nice options such as: `"-C instrument-coverage"` for Rust, or `"-fprofile-instr-generate -fcoverage-mapping"` for C/C++. In [OSS-Fuzz](https://github.com/google/oss-fuzz) is done a lot work for that, but I can't use their work outside OSS-Fuzz environment. I found some nice hack suitable for me and hybrid fuzzing approach that I use. Let's talk about it later at *Coverage* section. Before we start fuzzing let's build docker [container](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/image-go) first.
+Nice, we've got `sydr_webp` binary for Sydr. It remains for us to build the binary for collecting coverage. It's took a lot of time for me to investigate how to do it. We don't have nice options such as: `"-C instrument-coverage"` for Rust, or `"-fprofile-instr-generate -fcoverage-mapping"` for C/C++. In [OSS-Fuzz](https://github.com/google/oss-fuzz) is done a lot work for that, but I can't use their work outside OSS-Fuzz environment. I found some nice hack suitable for me and hybrid fuzzing approach that I use. Let's talk about it later in *Coverage* section. Before we start fuzzing let's build docker [container](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/image-go) first.
 
 ## Fuzzing
 
@@ -138,4 +138,66 @@ The idea behind security predicates is shortly described in xlnt [guide](https:/
 ```
 # sydr-fuzz  -c web.toml security -j 64
 ```
+
+## Coverage
+
+As I told before, collecting coverage is a real pain when you fuzz Go projects using go-fuzz libFuzzer mode. There is a lot of code in OSS-Fuzz to support code coverage collection for go-fuzz libFuzzer, but we need OSS-Fuzz infrastructure (docker images, scripts, etc). Coverage collection works for go tests and for fuzzing with [gofuzz](https://github.com/google/gofuzz). For some period of time I was seeking the solution for my case: I have a input corpus after fuzzing go-fuzz (libFuzzer), I want to collect coverage on this corpus. I noticed, that `go-fuzz` tool have an interesting option `-dumpcover`. It's update coverage profile every new input is found during fuzzing campaign. What if we use the our output corpus from fuzzing with go-fuzz (libFuzzer) as input corpus for go-fuzz and ask to `dumpcover`? Let's try!
+
+First I'll prepare the initial corpus for go-fuzz in image project root directory:
+
+```
+# cp -r /fuzz/webp-out/corpus /image/corpus
+```
+
+Then I'll build go-fuzz fuzz target:
+
+```
+# go-fuzz-build -func=FuzzWebp -o fuzz_webp.zip
+```
+
+At last, we start fuzing for coverage:
+
+```
+# go-fuzz -bin=fuzz_webp.zip  -dumpcover
+2023/03/03 17:08:55 workers: 12, corpus: 831 (3s ago), crashers: 0, restarts: 1/0, execs: 0 (0/sec), cover: 0, uptime: 3s
+2023/03/03 17:08:58 workers: 12, corpus: 831 (6s ago), crashers: 0, restarts: 1/21, execs: 42 (7/sec), cover: 1224, uptime: 6s
+2023/03/03 17:09:01 workers: 12, corpus: 831 (9s ago), crashers: 0, restarts: 1/23, execs: 276 (31/sec), cover: 1262, uptime: 9s
+2023/03/03 17:09:04 workers: 12, corpus: 831 (12s ago), crashers: 0, restarts: 1/67, execs: 815 (68/sec), cover: 1295, uptime: 12s
+2023/03/03 17:09:07 workers: 12, corpus: 834 (1s ago), crashers: 0, restarts: 1/153, execs: 1840 (123/sec), cover: 1309, uptime: 15s
+2023/03/03 17:09:10 workers: 12, corpus: 834 (4s ago), crashers: 1, restarts: 1/2544, execs: 71235 (3954/sec), cover: 1309, uptime: 18s
+2023/03/03 17:09:13 workers: 12, corpus: 834 (7s ago), crashers: 1, restarts: 1/3345, execs: 167258 (7958/sec), cover: 1309, uptime: 21s
+2023/03/03 17:09:16 workers: 12, corpus: 834 (10s ago), crashers: 1, restarts: 1/3877, execs: 294689 (12269/sec), cover: 1309, uptime: 24s
+2023/03/03 17:09:19 workers: 12, corpus: 834 (13s ago), crashers: 1, restarts: 1/4534, execs: 399020 (14769/sec), cover: 1309, uptime: 27s
+2023/03/03 17:09:22 workers: 12, corpus: 834 (16s ago), crashers: 1, restarts: 1/4965, execs: 466755 (15548/sec), cover: 1309, uptime: 30s
+2023/03/03 17:09:25 workers: 12, corpus: 834 (19s ago), crashers: 1, restarts: 1/5300, execs: 519472 (15733/sec), cover: 1309, uptime: 33s
+2023/03/03 17:09:28 workers: 12, corpus: 834 (22s ago), crashers: 2, restarts: 1/5200, execs: 582438 (16171/sec), cover: 1309, uptime: 36s
+2023/03/03 17:09:31 workers: 12, corpus: 834 (25s ago), crashers: 2, restarts: 1/4996, execs: 724489 (18568/sec), cover: 1309, uptime: 39s
+2023/03/03 17:09:34 workers: 12, corpus: 834 (28s ago), crashers: 2, restarts: 1/5112, execs: 828161 (19710/sec), cover: 1309, uptime: 42s
+2023/03/03 17:09:37 workers: 12, corpus: 834 (31s ago), crashers: 2, restarts: 1/5394, execs: 933312 (20732/sec), cover: 1309, uptime: 45s
+2023/03/03 17:09:40 workers: 12, corpus: 834 (34s ago), crashers: 2, restarts: 1/5587, execs: 1033722 (21528/sec), cover: 1309, uptime: 48s
+^C2023/03/03 17:09:42 shutting down...
+```
+
+So we could see that go-fuzz imported our corpus (831 files) and created a `coverprofile`! Nice, let's generate html report.
+
+```
+# go tool cover -html=coverprofile
+cover: inconsistent NumStmt: changed from 0 to 1
+```
+
+There is a problem in go-fuzz, when it dups coverage. Let's try a proposed [fix](https://github.com/dvyukov/go-fuzz/issues/170) with sed:
+
+```
+# sed -i '/0.0,1.1/d' coverprofile
+```
+Runing go tool cover again:
+
+```
+# go tool cover -html=coverprofile
+HTML output written to /tmp/cover2240572277/coverage.html
+```
+Oh my God, we've got the coverage, let's take a look!
+
+![image-go-cov](https://user-images.githubusercontent.com/38811376/222749727-33fff27a-8099-480a-b418-e3546815ad68.png)
+
 
