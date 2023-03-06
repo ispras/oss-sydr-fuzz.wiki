@@ -69,7 +69,7 @@ func main() {
 cd cmd/sydr_webp && go build
 ```
 
-Прекрасно, у нас есть `sydr_webp` бинарник для Sydr. Нам остаётся только собрать бинарник для сбора покрытия по исходному коду. Мне протребовалось немало времи, чтобы разобраться с этим. У нас нет опций компилятора, таких как `"-C instrument-coverage"` для компилятора Rust, или `"-fprofile-instr-generate -fcoverage-mapping"` для компилятора  clang/clang++. В [OSS-Fuzz](https://github.com/google/oss-fuzz) сделано немало работы, но это всё затруднительно использовать не в инфраструктуре OSS-Fuzz. Я обнаружил интересный способ подходяжий мне и подходу гибридного фаззинга, который я использую. Давайте поговорим об этом чуть позже в секции [Покрытие](#coverage). Пред тем, как мы начнём фаззинг, давайте собирём докер [контейнер](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/image-go).
+Прекрасно, у нас есть `sydr_webp` бинарник для Sydr. Нам остаётся только собрать бинарник для сбора покрытия по исходному коду. Мне протребовалось немало времи, чтобы разобраться с этим. У нас нет опций компилятора, таких как `"-C instrument-coverage"` для компилятора Rust, или `"-fprofile-instr-generate -fcoverage-mapping"` для компилятора  clang/clang++. В [OSS-Fuzz](https://github.com/google/oss-fuzz) сделано немало работы, но это всё затруднительно использовать не в инфраструктуре OSS-Fuzz. Я обнаружил интересный способ подходяжий мне и подходу гибридного фаззинга, который я использую. Давайте поговорим об этом чуть позже в секции [Покрытие](#покрытие). Пред тем, как мы начнём фаззинг, давайте собирём докер [контейнер](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/image-go).
 
 ## Фаззинг
 
@@ -156,3 +156,69 @@ args = "-dict=/webp.dict -rss_limit_mb=8192 /go-fuzz-corpus/webp/corpus"
 ```
 
 К сожалению, новых аварийных завершений обнаружить, двигаемся дальше.
+
+## Покрытие
+
+Как я уже говорил ранее, сбор покрытия по исходному коду то ещё приключение, когда ты фаззишь проекты на Go с помощью go-fuzz libFuzzer mode. Для поддержки сбора покрытия в OSS-Fuzz написано немало кода вокруг go-fuzz, но чтобы этим пользоваться, нам нужна инфраструктура OSS-Fuzz (докер образы, скрипты, и т.д.). Сбор покрытия отлично работает для тестов на Go (go test) и для фаззинга через [gofuzz](https://github.com/google/gofuzz). Некоторое время пытался найти решения конкретно для моего случая: у меня есть корпус данных после фаззинга через go-fuzz (libFuzzer), Я хочу собрать покртие на этом корпусе. Я заметил, что  `go-fuzz` имеет интересную опцию `-dumpcover`. Эта опция обновляет файл с покрытием на каждом найденном новом входе (который приносит покрытие в терминах go-fuzz) во время фаззинга. Что будет, если мы наш выходной корпус после фаззинга с помощью go-fuzz (libFuzzer) будем использовать как входной корпус для фаззинга через `go-fuzz` и попросим `dumpcover`? Давайте попробуем!
+
+Сперва я подготовлю изначальный корпус для go-fuzz в корневой директории репозитория `golang/image`:
+
+
+```
+# cp -r /fuzz/webp-out/corpus /image/corpus
+```
+
+Затем я соберу фаззинг-цель для go-fuzz:
+
+
+```
+# go-fuzz-build -func=FuzzWebp -o fuzz_webp.zip
+```
+
+И на конец мы начнём фаззиг:
+
+```
+# go-fuzz -bin=fuzz_webp.zip  -dumpcover
+2023/03/03 17:08:55 workers: 12, corpus: 831 (3s ago), crashers: 0, restarts: 1/0, execs: 0 (0/sec), cover: 0, uptime: 3s
+2023/03/03 17:08:58 workers: 12, corpus: 831 (6s ago), crashers: 0, restarts: 1/21, execs: 42 (7/sec), cover: 1224, uptime: 6s
+2023/03/03 17:09:01 workers: 12, corpus: 831 (9s ago), crashers: 0, restarts: 1/23, execs: 276 (31/sec), cover: 1262, uptime: 9s
+2023/03/03 17:09:04 workers: 12, corpus: 831 (12s ago), crashers: 0, restarts: 1/67, execs: 815 (68/sec), cover: 1295, uptime: 12s
+2023/03/03 17:09:07 workers: 12, corpus: 834 (1s ago), crashers: 0, restarts: 1/153, execs: 1840 (123/sec), cover: 1309, uptime: 15s
+2023/03/03 17:09:10 workers: 12, corpus: 834 (4s ago), crashers: 1, restarts: 1/2544, execs: 71235 (3954/sec), cover: 1309, uptime: 18s
+2023/03/03 17:09:13 workers: 12, corpus: 834 (7s ago), crashers: 1, restarts: 1/3345, execs: 167258 (7958/sec), cover: 1309, uptime: 21s
+2023/03/03 17:09:16 workers: 12, corpus: 834 (10s ago), crashers: 1, restarts: 1/3877, execs: 294689 (12269/sec), cover: 1309, uptime: 24s
+2023/03/03 17:09:19 workers: 12, corpus: 834 (13s ago), crashers: 1, restarts: 1/4534, execs: 399020 (14769/sec), cover: 1309, uptime: 27s
+2023/03/03 17:09:22 workers: 12, corpus: 834 (16s ago), crashers: 1, restarts: 1/4965, execs: 466755 (15548/sec), cover: 1309, uptime: 30s
+2023/03/03 17:09:25 workers: 12, corpus: 834 (19s ago), crashers: 1, restarts: 1/5300, execs: 519472 (15733/sec), cover: 1309, uptime: 33s
+2023/03/03 17:09:28 workers: 12, corpus: 834 (22s ago), crashers: 2, restarts: 1/5200, execs: 582438 (16171/sec), cover: 1309, uptime: 36s
+2023/03/03 17:09:31 workers: 12, corpus: 834 (25s ago), crashers: 2, restarts: 1/4996, execs: 724489 (18568/sec), cover: 1309, uptime: 39s
+2023/03/03 17:09:34 workers: 12, corpus: 834 (28s ago), crashers: 2, restarts: 1/5112, execs: 828161 (19710/sec), cover: 1309, uptime: 42s
+2023/03/03 17:09:37 workers: 12, corpus: 834 (31s ago), crashers: 2, restarts: 1/5394, execs: 933312 (20732/sec), cover: 1309, uptime: 45s
+2023/03/03 17:09:40 workers: 12, corpus: 834 (34s ago), crashers: 2, restarts: 1/5587, execs: 1033722 (21528/sec), cover: 1309, uptime: 48s
+^C2023/03/03 17:09:42 shutting down...
+```
+
+Мы видим, что go-fuzz импортировал наш корпус (831 файл) и создал файл `coverprofile`! Отлично, давайте сделаем html отчёт о покрытии.
+
+
+```
+# go tool cover -html=coverprofile
+cover: inconsistent NumStmt: changed from 0 to 1
+```
+
+В go-fuzz есть проблема при сохранении покрытия. Давайте применим предложенный [фикс](https://github.com/dvyukov/go-fuzz/issues/170) с помощью утилиты sed:
+
+```
+# sed -i '/0.0,1.1/d' coverprofile
+```
+Снова запускаем go tool cover:
+
+```
+# go tool cover -html=coverprofile
+HTML output written to /tmp/cover2240572277/coverage.html
+```
+
+Ого, мы получили покрытие, давайте на него посмотрим!
+
+
+![image-go-cov](https://user-images.githubusercontent.com/38811376/222749727-33fff27a-8099-480a-b418-e3546815ad68.png)
