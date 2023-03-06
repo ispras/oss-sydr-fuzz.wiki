@@ -136,3 +136,23 @@ args = "-dict=/webp.dict -rss_limit_mb=8192 /go-fuzz-corpus/webp/corpus"
 Минимизация сократила число файлов в корпусе с 4760 до 831 файла. Давайте проверим предикаты безопасности!
 
 ## Предикаты безопасности
+
+Идея, которая стоит за предикатами безопасности кратко описана в [гайде](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzing-xlnt-project-with-sydr-fuzz-for-fun-and-profit) по фаззингу xlnt. Предикаты безопасности нацелены на поиск ошибок целочисленного переполнения, выхода за границы буфера и деления на ноль. Проверка на истинность найденых ошибок происходит с помощью санитайзеров (ASAN, UBSAN). Часто целочисленное переполнение не приводит к аварийному завершению. Поэтому, сборка целей с UBSAN сильно рекомендуется при использовании предикатов безопасности, но к сожалению, в Go я не обнаружил возможности сборки c UBSAN. Также, не нашлось и специальных опций типа `overflow-checks = true`, которые можно обнаружить для проектов на языке Rust. В любом случае, давайте попробуем запустить предикаты безопасности, чтобы обнаружить новые аварийные завершения.
+
+```
+# sydr-fuzz  -c web.toml security -j 64
+```
+
+```
+[INFO] [RESULTS] Security predicates results are saved in /fuzz/webp-out/security                                                                                                            
+[INFO] [RESULTS] Verified errors are saved in /fuzz/webp-out/security-verified                                                                                                               
+[INFO] [RESULTS] Unique errors are saved in /fuzz/webp-out/security-unique                                                                                                                   
+[INFO] [RESULTS] Security total/verified/unique: 3964/0/0                                                                                                                                    
+[INFO] [RESULTS] Unverified intoverflow/bounds/zerodiv/null/negsize: 3938/26/0/0/0                                                                                                           
+[INFO] [RESULTS] Verified intoverflow/bounds/zerodiv/null/negsize: 0/0/0/0/0                                                                                                                 
+[INFO] [RESULTS] Unique intoverflow/bounds/zerodiv/null/negsize : 0/0/0/0/0                                                                                                                  
+[INFO] [RESULTS] oom/leak/timeout/crash: 37/0/0/81                                                                                                                                           
+[INFO] [RESULTS] Crashes are saved in /fuzz/webp-out/crashes
+```
+
+К сожалению, новых аварийных завершений обнаружить, двигаемся дальше.
