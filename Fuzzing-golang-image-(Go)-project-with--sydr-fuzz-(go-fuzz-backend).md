@@ -253,4 +253,4 @@ After deduplication we have only **one** crash. Let's look at it's casr report.
 
 ![image-go-report](https://user-images.githubusercontent.com/38811376/224045036-5a54b3c6-4daf-4413-8d12-4ce153bb9af8.png)
 
-We can see that panic is occurred on memory allocation of a byte array. Value with*h is not sanitized and controlled by user. I proposed a [fix](https://github.com/golang/image/pull/14), hope it will be merged.
+We can see that panic is occurred on memory allocation of a byte array. Value **w*h** is not sanitized and controlled by user. I proposed a [fix](https://github.com/golang/image/pull/14), hope it will be merged.
