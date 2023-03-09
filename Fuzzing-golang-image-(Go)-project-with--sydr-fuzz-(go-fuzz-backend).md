@@ -211,3 +211,46 @@ HTML output written to /tmp/cover2240572277/coverage.html
 Oh my God, we've got the coverage, let's take a look!
 
 ![image-go-cov](https://user-images.githubusercontent.com/38811376/222749727-33fff27a-8099-480a-b418-e3546815ad68.png)
+
+## Crash Triage
+
+For crash triage I use [casr](https://github.com/ispras/casr) via `sydr-fuzz casr` subcommand:
+
+```
+sydr-fuzz -c webp.toml casr
+```
+
+You can learn more about `casr` from it's [repository](https://github.com/ispras/casr) or from my other fuzzing [tutorial](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzzing-FreeImage-project-with-Sydr-and-AFLplusplus#crash-triage).
+
+Let's look at casr output:
+
+```
+[INFO] Analyzing 81 files...
+[INFO] Timeout for target execution is 30 seconds
+[INFO] Using 6 threads
+[INFO] casr-san: creating ASAN reports...
+[INFO] Progress: 19/81
+[INFO] Progress: 41/81
+[INFO] Progress: 66/81
+[INFO] Casr-cluster: deduplication of casr reports...
+[INFO] Reports before deduplication: 81; after: 1
+[INFO] Copying inputs...
+[INFO] casr-gdb: adding crash reports...
+[INFO] Using 1 threads
+[WARN] casr-gdb: no crash on input /fuzz/webp-out/crashes/crash-003be3ca633b2073c7a6b1c2cae1e72995a0cab3
+[INFO] Done!
+[INFO] ==> <casr>
+[INFO] Crash: /fuzz/webp-out/casr/crash-003be3ca633b2073c7a6b1c2cae1e72995a0cab3
+[INFO]   casr-san: NOT_EXPLOITABLE: GoPanic: /image/webp/decode.go:157
+[INFO]   casr-gdb: No crash
+[INFO]   Similar crashes: 1
+[INFO] Cluster summary -> GoPanic: 1
+[INFO] SUMMARY -> GoPanic: 1
+[INFO] Crashes and Casr reports are saved in /fuzz/webp-out/casr
+```
+
+After deduplication we have only **one** crash. Let's look at it's casr report.
+
+![image-go-report](https://user-images.githubusercontent.com/38811376/224045036-5a54b3c6-4daf-4413-8d12-4ce153bb9af8.png)
+
+We can see that panic is occurred on memory allocation of a byte array. Value with*h is not sanitized and controlled by user. I proposed a [fix](https://github.com/golang/image/pull/14), hope it will be merged.
