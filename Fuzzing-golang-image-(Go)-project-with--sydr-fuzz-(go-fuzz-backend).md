@@ -254,3 +254,16 @@ After deduplication we have only **one** crash. Let's look at it's casr report.
 ![image-go-report](https://user-images.githubusercontent.com/38811376/224045036-5a54b3c6-4daf-4413-8d12-4ce153bb9af8.png)
 
 We can see that panic is occurred on memory allocation of a byte array. Value **w*h** is not sanitized and controlled by user. I proposed a [fix](https://github.com/golang/image/pull/14), hope it will be merged.
+
+## Conclusion
+
+In this article I tried to shed some light on interesting aspects of fuzzing Go projects. I've showed how to use hybrid fuzzing with sydr-fuzz, minimize corpus, collect code coverage, check security predicates, and triage crashes. Though, Sydr and sydr-fuzz are commercial products, and if you don't have access to them, you could try to do some parts without them.
+
+1. **Preparing fuzz targets** is in the same way for go-fuzz with libFuzzer, and also for other symbolic executors, such as [Fuzzolic](https://github.com/season-lab/fuzzolic). Also you could build and use provided docker [container](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/image-go) for fuzzing.
+2. I haven't met any integration between libFuzzer based Fuzzer and symbolic executor in open source, so you could do just fuzzing with go-fuzz.
+3. Checking **security predicates** is a Sydr feature ([paper](https://arxiv.org/abs/2111.05770)). Though there are some similar academic papers in the wild.
+4. To collect **coverage** after go-fuzz with libFuzzer you could you approach that I described in [Coverage](#coverage) section.
+5. [casr](https://github.com/ispras/casr) is open-sourced! You can use this [algorithm](https://github.com/ispras/casr#fuzzing-crash-triage-pipeline) for crash triage.
+***
+
+Andrey Fedotov
