@@ -222,3 +222,50 @@ HTML output written to /tmp/cover2240572277/coverage.html
 
 
 ![image-go-cov](https://user-images.githubusercontent.com/38811376/222749727-33fff27a-8099-480a-b418-e3546815ad68.png)
+
+## Сортировка аварийных завершений
+
+Для сортировки аварийных завершений я использую
+[casr](https://github.com/ispras/casr) с помощью сабкоманды `sydr-fuzz casr`:
+
+    # sydr-fuzz  -c parse-afl++.toml casr
+
+Вы можете узнать больше о `casr` из репозитория [casr](https://github.com/ispras/casr) или из другого моего [гайда](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzzing-FreeImage-project-with-Sydr-and-AFLplusplus#crash-triage).
+
+Давайте посмотрим, что нам выдал casr:
+
+```
+[INFO] Analyzing 81 files...
+[INFO] Timeout for target execution is 30 seconds
+[INFO] Using 6 threads
+[INFO] casr-san: creating ASAN reports...
+[INFO] Progress: 19/81
+[INFO] Progress: 41/81
+[INFO] Progress: 66/81
+[INFO] Casr-cluster: deduplication of casr reports...
+[INFO] Reports before deduplication: 81; after: 1
+[INFO] Copying inputs...
+[INFO] casr-gdb: adding crash reports...
+[INFO] Using 1 threads
+[WARN] casr-gdb: no crash on input /fuzz/webp-out/crashes/crash-003be3ca633b2073c7a6b1c2cae1e72995a0cab3
+[INFO] Done!
+[INFO] ==> <casr>
+[INFO] Crash: /fuzz/webp-out/casr/crash-003be3ca633b2073c7a6b1c2cae1e72995a0cab3
+[INFO]   casr-san: NOT_EXPLOITABLE: GoPanic: /image/webp/decode.go:157
+[INFO]   casr-gdb: No crash
+[INFO]   Similar crashes: 1
+[INFO] Cluster summary -> GoPanic: 1
+[INFO] SUMMARY -> GoPanic: 1
+[INFO] Crashes and Casr reports are saved in /fuzz/webp-out/casr
+```
+После дедупликации у нас остался только **один** крэш. Давайте посмотрим на его casr-отчёт.
+
+Мы видим, что паника возникает при выделении памяти под массив байт. Значение **w*h** никак не санитизируется и контролируется пользователем. Я предложил [исправление](https://github.com/golang/image/pull/14), надеюсь его примут.
+
+# Заключение
+
+В этой небольшой статье я попытался осветить некоторые интересные аспекты фаззинга проектов на языке Go. Я показал как применять sydr-fuzz, как проводить минимизацию корпуса, собирать покрытие по исходному коду для go-fuzz с libFuzzer'ом после фаззинга, проверять предикаты безопасности и сортировать аварийные завершения. Надеюсь,что этот гайд будет вам полезен:).
+
+***
+
+Андрей Федотов
