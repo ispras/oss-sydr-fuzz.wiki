@@ -57,7 +57,7 @@ if __name__ == "__main__":
 atheris.Setup(sys.argv, TestOneInput)
 atheris.Fuzz()
 ```
-Что касается сборки, то мы можем просто выполнить команду `pip install .` в директории и установить инструментированный проект в наше фаззинг окружение. Хорошо, давайте собирём [docker контейнер](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/ruamel-yaml) и начнём фаззинг!
+Что касается сборки, то мы можем просто выполнить команду `pip install .` в директории и установить инструментированный проект в наше фаззинг окружение. Хорошо, давайте соберём [docker контейнер](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/ruamel-yaml) и начнём фаззинг!
 
 ## Фаззинг
 
@@ -147,7 +147,7 @@ Wrote HTML report to /fuzz/yaml_fuzzer-out/coverage/html/index.html
 
 ## Сортировка аварийных завершений
 
-Как я говорил ранее, я буду использовать [casr](https://github.com/ispras/casr) через команду `sydr-fuzz casr` для сортировки авайрийных завершений:
+Как я говорил ранее, я буду использовать [casr](https://github.com/ispras/casr) через команду `sydr-fuzz casr` для сортировки аварийных завершений:
 
     # sydr-fuzz -c yaml_fuzzer.toml casr
 
@@ -208,9 +208,9 @@ Wrote HTML report to /fuzz/yaml_fuzzer-out/coverage/html/index.html
 [2023-01-11 20:47:16] [INFO] SUMMARY -> RecursionError: 1 KeyError: 11 ValueError: 3 TypeError: 1
 [2023-01-11 20:47:16] [INFO] Crashes and Casr reports are saved in /fuzz/yaml_fuzzer-out/casr
 ```
-После дедупликации у нас **16** аварийных завершений разбитых на **8** кластеров. Отлично, приемлимо для ручного анализа. Давайте посмотрим на какой-нибудь отчёт, например из 6ого кластера (`cl6`):
+После дедупликации у нас **16** аварийных завершений разбитых на **8** кластеров. Отлично, приемлемо для ручного анализа. Давайте посмотрим на какой-нибудь отчёт, например из 6ого кластера (`cl6`):
 ![casrep](https://user-images.githubusercontent.com/38811376/212063471-4e147217-913c-4c0f-b5df-136c0e29dee6.png)
-Не обработанное исключение, вызованное ошибкой конвертации строки в число. Выглядит как потенциальная ошибка:).
+Необработанное исключение, вызванное ошибкой конвертации строки в число. Выглядит как потенциальная ошибка:).
 
 ## Заключение
 
