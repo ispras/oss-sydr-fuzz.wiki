@@ -10,3 +10,5 @@
 * [[Fuzzing ruamel-yaml (Python) project with  sydr-fuzz (Atheris backend) (rus)]]
 * [[Fuzzing golang/image (Go) project with  sydr-fuzz (go-fuzz backend)]]
 * [[Fuzzing golang/image (Go) project with  sydr-fuzz (go-fuzz backend) (rus)]]
+* [[Fuzzing json‐sanitizer (Java) project with sydr‐fuzz (Jazzer backend)]]
+* [[Fuzzing json‐sanitizer (Java) project with sydr‐fuzz (Jazzer backend) (rus)]]
