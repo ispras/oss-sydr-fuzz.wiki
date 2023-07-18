@@ -221,7 +221,7 @@ The output of the `sydr-fuzz casr` command looks like this:
 ```
 Before deduplication, we had a set of 544 crashes.
 After deduplication, it remains to process only 9 reports,
-which clustering divided into 2 classes.
+which clustering divided into 2 groups.
 Let's look at the report from the second cluster:
 
 ![guide_cli](https://github.com/ispras/oss-sydr-fuzz/assets/60780909/4dc176bf-a2aa-4a32-b8e6-f9880bdf86d2)
