@@ -1,6 +1,6 @@
 ## Introduction
 
-This short article will demonstrate an approach to fuzzing Java software
+This short article demonstrates an approach to fuzzing Java software
 using [sydr-fuzz](https://arxiv.org/abs/2211.11595) with [Jazzer](https://github.com/CodeIntelligenceTesting/jazzer)
 support. Sydr-fuzz combines [Sydr](https://arxiv.org/abs/2011.09269)'s dynamic
 symbolic execution with modern fuzzers such as [libFuzzer](https://llvm.org/docs/LibFuzzer.html)
@@ -10,7 +10,7 @@ The tool provides a convenient interface for corpus minimization,
 and crash analysis using [casr](https://github.com/ispras/casr). We will use Jazzer, a coverage-guided,
 in-process fuzzer based on libFuzzer for the JVM platform developed
 by Code Intelligence. We will not be able to use Sydr for Java code,
-but all the other features of sydr-fuzz that are useful for analysis will be available.
+but all the other features of sydr-fuzz that are useful for analysis are available.
 
 ## Preparing Fuzz Target
 
