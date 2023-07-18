@@ -73,7 +73,7 @@ Also we need to install `maven` for json-sanitizer's build:
     # mv apache-maven-* /opt/
     # export PATH="$PATH:/opt/apache-maven-3.9.3/bin"
 
-Next,run the following command in the project directory :
+Next, run the following command in the project directory :
 
     # mvn package
 
