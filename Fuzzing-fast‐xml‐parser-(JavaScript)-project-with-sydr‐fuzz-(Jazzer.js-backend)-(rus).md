@@ -6,7 +6,17 @@
 
 ## Подготовка фаззинг-цели
 
-Для демонстрации возможностей фаззинга JavaScript кода посредством Sydr-Fuzz будем использовать проект [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xml-parser). Инструкция по установке и использованию фаззера [Jazzer.js](https://github.com/CodeIntelligenceTesting/jazzer.js) может быть найдена в его репозитории на GitHub, а репозиторий OSS-Fuzz предоставляет также подробную [инструкцию](https://google.github.io/oss-fuzz/getting-started/new-project-guide/javascript-lang/) по подготовке проекта на языке JavaScript к фаззингу и настройке необходимого окружения. В нашем репозитории [OSS-Sydr-Fuzz](https://github.com/ispras/oss-sydr-fuzz) уже есть готовый [Docker-контейнер](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/fast-xml-parser) с настроенным окружением, который мы и будем использовать для фаззинга, так что можно сразу перейти к рассмотрению фаззинг-цели:
+Для демонстрации возможностей фаззинга JavaScript кода посредством Sydr-Fuzz будем использовать проект [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xml-parser). Инструкция по установке и использованию фаззера [Jazzer.js](https://github.com/CodeIntelligenceTesting/jazzer.js) может быть найдена в его репозитории на GitHub, а репозиторий OSS-Fuzz предоставляет также подробную [инструкцию](https://google.github.io/oss-fuzz/getting-started/new-project-guide/javascript-lang/) по подготовке проекта на языке JavaScript к фаззингу и настройке необходимого окружения. В нашем репозитории [OSS-Sydr-Fuzz](https://github.com/ispras/oss-sydr-fuzz) уже есть готовый [Docker-контейнер](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/fast-xml-parser) с настроенным окружением, который мы и будем использовать для фаззинга.
+
+Сборка и запуск докер-контейнера производится следующей командой:
+```bash
+$ docker build -t oss-sydr-fuzz-fastxmlparser .
+$ docker run --cap-add=SYS_PTRACE --security-opt seccomp=unconfined -v /etc/localtime:/etc/localtime:ro --rm -it -v $PWD:/jazzer.js/fuzz oss-sydr-fuzz-fastxmlparser /bin/bash
+```
+
+Здесь следует обратить внимание на то, что в отличие от остальных проектов, мы монтируем нашу рабочую директорию фаззинга (`$PWD`) не в корень, а в `/jazzer.js`. Для запуска фаззинга с помощью jazzer.js, фаззер должен быть установлен в одной из родительских директорий. В директории `/jazzer.js` установлен фаззер, поэтому запуск фаззинга и остальных команд булет происходить из `/jazzer.js/fuzz`.
+
+Перейдем к рассмотрению фаззинг-цели:
 
 ```jsx
 const { FuzzedDataProvider } = require('@jazzer.js/core');
@@ -53,7 +63,9 @@ path = "/jazzer.js/fast-xml-parser/fuzz.js"
 args = "/corpus --sync -- -workers=2 -jobs=100 -dict=/xml.dict"
 ```
 
-Здесь мы видим опциональный параметр ``exit-on-time``, который задаёт время до завершения фаззинга при отсутствии нового покрытия. В таблице также указаны путь до фаззинг-цели ``path``  и аргументы фаззинг-движков Jazzer.js (располагаются до разделителя в строке ``args``) и libFuzzer (располагаются после разделителя).
+Здесь мы видим опциональный параметр ``exit-on-time``, который задаёт время до завершения фаззинга при отсутствии нового покрытия. В таблице также указаны путь до фаззинг-цели ``path`` и аргументы ``args`` для фаззинг-движков Jazzer.js (располагаются до разделителя `--`) и libFuzzer (располагаются после разделителя `--`).
+
+Особое внимание следует обратить на опцию `--sync`, которая в некоторых случаях позволяет увеличить производительность фаззинга. Jazzer.js поддерживает фаззинг целей с асинхронными функциями, однако для этого требуется дополнительная синхронизация между Node.js и потоком фаззинга, что снижает скорость анализа. Несмотря на это, режим фаззинга для асинхронных функций используется в Jazzer.js по умолчанию, поскольку он поддерживает анализ всех фаззинг-целей и с синхронными вычислениеми, и с асинхронными. Если ваша фаззинг-цель состоит из исключительно синхронного кода, то скорость фаззинга можно улучшить, переключив режим фаззинга с помощью `--sync`. Подробнее об этом в можно почитать в [документации](https://github.com/CodeIntelligenceTesting/jazzer.js/blob/main/docs/fuzz-targets.md#synchronous-execution) Jazzer.js.
 
 Запустим фаззинг следующей командой:
 
