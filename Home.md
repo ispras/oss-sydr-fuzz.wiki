@@ -12,4 +12,4 @@
 * [[Fuzzing golang/image (Go) project with  sydr-fuzz (go-fuzz backend) (rus)]]
 * [[Fuzzing json‐sanitizer (Java) project with sydr‐fuzz (Jazzer backend)]]
 * [[Fuzzing json‐sanitizer (Java) project with sydr‐fuzz (Jazzer backend) (rus)]]
-* [[Fuzzing-fast‐xml‐parser-(JavaScript)-project-with-sydr‐fuzz-(Jazzer.js-backend)-(rus)]]
+* [[Fuzzing fast-xml‐parser (JavaScript) project with sydr‐fuzz (Jazzer.js-backend) (rus)]]
