@@ -2,8 +2,8 @@
 
 * [[Fuzzing xlnt project with sydr-fuzz for fun and profit]]
 * [[Fuzzing xlnt project with sydr-fuzz for fun and profit (rus)]]
-* [[Fuzzzing FreeImage project with Sydr and AFLplusplus]]
-* [[Fuzzzing FreeImage project with Sydr and AFLplusplus (rus)]]
+* [[Fuzzing FreeImage project with Sydr and AFLplusplus]]
+* [[Fuzzing FreeImage project with Sydr and AFLplusplus (rus)]]
 * [[Fuzzing goblin (Rust:crab:!) project with Sydr and AFLplusplus]]
 * [[Fuzzing goblin (Rust:crab:!) project with Sydr and AFLplusplus (rus)]]
 * [[Fuzzing ruamel-yaml (Python) project with  sydr-fuzz (Atheris backend)]]
