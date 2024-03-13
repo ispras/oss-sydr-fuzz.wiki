@@ -1,7 +1,7 @@
 ## Введение
 
 В данной статье будет продемонстрирован подход к фаззингу приложений на языке C# с помощью интерфейса [Sydr-Fuzz](https://arxiv.org/abs/2211.11595) на основе инструмента [Sharpfuzz](https://github.com/Metalnem/sharpfuzz) в связке с фаззером [AFLplusplus](https://github.com/AFLplusplus/AFLplusplus). Sydr-Fuzz предоставляет удобный интерфейс для запуска гибридного фаззинга, задействуя возможности динамического символьного выполнения на базе инструмента [Sydr](https://arxiv.org/abs/2011.09269) в сочетании с современными фаззерами [libFuzzer](https://llvm.org/docs/LibFuzzer.html) и [AFLplusplus](https://github.com/AFLplusplus/AFLplusplus). Помимо фаззинга, Sydr-Fuzz предлагает набор возможностей для минимизации корпуса, сбора покрытия, поиска ошибок в программах посредством проверки [предикатов безопасности](https://arxiv.org/abs/2111.05770), а также анализа аварийных завершений при помощи [Casr](https://github.com/ispras/casr).
-Помимо программ на чисто компилируемых языках, Sydr-Fuzz поддерживает фаззинг приложений на языках [Python](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzing-ruamel-yaml-%28Python%29-project-with--sydr-fuzz-%28Atheris-backend%29-%28rus%29), [Java](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzing-json%E2%80%90sanitizer-%28Java%29-project-with-sydr%E2%80%90fuzz-%28Jazzer-backend%29-%28rus%29) и [JavaScript](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzing-fast%E2%80%90xml%E2%80%90parser-(JavaScript)-project-with-sydr%E2%80%90fuzz-(Jazzer.js-backend)-(rus)). Слудующим шагом было добавление возможности фаззинга C# кода через наш инструмент Sydr-Fuzz. Для фаззинга C# приложений бинарные файлы проекта сначала инструментируются через [Sharpfuzz](https://github.com/Metalnem/sharpfuzz), а сам фаззинг осуществляется через [AFLplusplus](https://github.com/AFLplusplus/AFLplusplus)
+Помимо программ на чисто компилируемых языках, Sydr-Fuzz поддерживает фаззинг приложений на языках [Python](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzing-ruamel-yaml-%28Python%29-project-with--sydr-fuzz-%28Atheris-backend%29-%28rus%29), [Java](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzing-json%E2%80%90sanitizer-%28Java%29-project-with-sydr%E2%80%90fuzz-%28Jazzer-backend%29-%28rus%29) и [JavaScript](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzing-fast%E2%80%90xml%E2%80%90parser-(JavaScript)-project-with-sydr%E2%80%90fuzz-(Jazzer.js-backend)-(rus)). Следующим шагом было добавление возможности фаззинга C# кода через наш инструмент Sydr-Fuzz. Для фаззинга C# приложений бинарные файлы проекта сначала инструментируются через [Sharpfuzz](https://github.com/Metalnem/sharpfuzz), а сам фаззинг осуществляется через [AFLplusplus](https://github.com/AFLplusplus/AFLplusplus)
 
 ## Подготовка фаззинг-цели
 
@@ -13,7 +13,7 @@ $ docker build -t oss-sydr-fuzz-yamldotnet .
 $ docker run --privileged --network host -v /etc/localtime:/etc/localtime:ro --rm -it -v $PWD:/fuzz oss-sydr-fuzz-yamldotnet /bin/bash
 ```
 
-Рассмотрим фаззинг-цель:
+Рассмотрим фаззинг-цель Program.cs:
 
 ```c#
 using SharpFuzz;
@@ -61,9 +61,9 @@ public class Program
 Во-первых, необходимо подключить модуль `Sharpfuzz` для использования необходимого интерфейса. Во-вторых, по необходимости нужно добавить необходимые библиотеки проекта. Далее в функции Main нужно вызвать метод `Fuzzer.OutOfProcess.Run()`, в качестве
 параметра которой нужно передать функцию, являющуюся целью фаззинга. В данном случае мы передаем lambda-функцию, которая вызывает функции фаззинг-цели.
 
-Фаззинг C# кода через `Sharpfuzz` подразумевает поиск необработанных исключений, поэтому в данной обертке стоит блок `try-catch`, так как мы хотим игнорировать исключения, связанные с неправильным форматом `.yaml` файлов.  
+Фаззинг C# кода через `Sharpfuzz` подразумевает поиск необработанных исключений, поэтому в данной обертке стоит блок `try-catch`, так как мы хотим перехватывать и игнорировать исключения, связанные с неправильным форматом `.yaml` файлов и не являющиеся ошибочным поведением прогрыммы.
 
-Для фазз-обертки желательно создать создать новую директорию, создать там новое консолькое .NET приложение, скопировать туда написанную фазз-обертку и добавить библиотеку Sharpfuzz:
+Сборку фаззинг цели желательно производить в новой директории: создать там новое консольное .NET приложение, скопировать туда написанную фазз-обертку и добавить библиотеку Sharpfuzz:
 
 ```bash
     $ mkdir build_fuzz && cd build_fuzz
@@ -90,7 +90,7 @@ public class Program
 </ItemGroup>
 ```
 
-После этого нужно собрать фазз-таргет и проинструментировать его для фаззинга с помощью инструмента [Sharpfuzz](https://github.com/Metalnem/sharpfuzz):
+После этого нужно собрать фаззинг цель и проинструментировать ее для фаззинга с помощью инструмента Sharpfuzz:
 
     $ dotnet publish build_fuzz.csproj -c release -o bin
     $ sharpfuzz bin/target_name.dll
