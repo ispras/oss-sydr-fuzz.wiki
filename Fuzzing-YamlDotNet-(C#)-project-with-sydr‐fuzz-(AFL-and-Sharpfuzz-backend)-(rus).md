@@ -8,6 +8,7 @@
 Для примера создания фаззинг-цели рассмотрим проект [YamlDotNet](https://github.com/aaubry/YamlDotNet). Инструкция по установке и использованию инструмента [Sharpfuzz](https://github.com/Metalnem/sharpfuzz) может быть найдена в его репозитории на GitHub, инструкция по установке фаззера [AFLplusplus](https://github.com/AFLplusplus/AFLplusplus) так же находится в его GitHub репозитории. В нашем репозитории [OSS-Sydr-Fuzz](https://github.com/ispras/oss-sydr-fuzz) уже есть готовый [Docker-контейнер](https://github.com/ispras/oss-sydr-fuzz/tree/master/projects/yamldotnet) с настроенным окружением, который мы и будем использовать для фаззинга.
 
 Сборка и запуск докер-контейнера производится следующей командой:
+
 ```bash
 $ docker build -t oss-sydr-fuzz-yamldotnet .
 $ docker run --privileged --network host -v /etc/localtime:/etc/localtime:ro --rm -it -v $PWD:/fuzz oss-sydr-fuzz-yamldotnet /bin/bash
@@ -61,7 +62,7 @@ public class Program
 Во-первых, необходимо подключить модуль `Sharpfuzz` для использования необходимого интерфейса. Во-вторых, по необходимости нужно добавить необходимые библиотеки проекта. Далее в функции Main нужно вызвать метод `Fuzzer.OutOfProcess.Run()`, в качестве
 параметра которой нужно передать функцию, являющуюся целью фаззинга. В данном случае мы передаем lambda-функцию, которая вызывает функции фаззинг-цели.
 
-Фаззинг C# кода через `Sharpfuzz` подразумевает поиск необработанных исключений, поэтому в данной обертке стоит блок `try-catch`, так как мы хотим перехватывать и игнорировать исключения, связанные с неправильным форматом `.yaml` файлов и не являющиеся ошибочным поведением прогрыммы.
+Фаззинг C# кода через `Sharpfuzz` подразумевает поиск необработанных исключений, поэтому в данной обертке стоит блок `try-catch`, так как мы хотим перехватывать и игнорировать исключения, связанные с неправильным форматом `.yaml` файлов и не являющиеся ошибочным поведением программы.
 
 Сборку фаззинг цели желательно производить в новой директории: создать там новое консольное .NET приложение, скопировать туда написанную фазз-обертку и добавить библиотеку Sharpfuzz:
 
@@ -82,7 +83,9 @@ public class Program
     <PackageReference Include="SharpFuzz" Version="2.1.1" />
 </ItemGroup>
 ```
+
 либо
+
 ```xml
 <ItemGroup>
     <ProjectReference Include="/path/to/csproj/target_name.csproj" />
@@ -92,8 +95,10 @@ public class Program
 
 После этого нужно собрать фаззинг цель и проинструментировать ее для фаззинга с помощью инструмента Sharpfuzz:
 
+```bash
     $ dotnet publish build_fuzz.csproj -c release -o bin
     $ sharpfuzz bin/target_name.dll
+```
 
 Сборка готова! Теперь можно перейти к фаззингу нашей цели.
 
@@ -145,6 +150,7 @@ sharpfuzz bin/YamlDotNet.dll
 ## Фаззинг
 
 Теперь, перейдем к фаззингу! Запустим `Sydr-Fuzz` следующей командой:
+
 ```bash
     $ sydr-fuzz -c parse_yaml.toml run
 ```
@@ -178,6 +184,7 @@ sharpfuzz bin/YamlDotNet.dll
 ```
 
 После завершения фаззинга у нас на выходе получилось более 4000 новых файлов в корпусе. Стоит запустить минимизацию корпуса:
+
 ```bash
 sydr-fuzz -c parse_yaml.toml cmin
 ```
