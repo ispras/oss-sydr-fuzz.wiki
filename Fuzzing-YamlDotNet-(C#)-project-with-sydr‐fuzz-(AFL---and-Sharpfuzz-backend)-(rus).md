@@ -126,6 +126,22 @@ build_dir = "/build_cov"
     $ cp -r /path/to/fuzz_target.cs .
 ```
 
+Рассмотрим пример [build-файла](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/yamldotnet/build.sh) проекта, чтобы понять, как можно собрать готовый фазз-таргет.
+
+```bash
+# Make directories for fuzzing and coverage.
+mkdir -p /build_fuzz /build_cov
+cp /Program.cs /fuzz.csproj /build_fuzz
+cp /Program.cs /fuzz.csproj /build_cov
+
+# Build target for fuzzing.
+cd /build_fuzz
+dotnet publish fuzz.csproj -c release -o bin
+sharpfuzz bin/YamlDotNet.dll
+```
+
+У нас уже написаны фазз-обертка и `.csproj` файл по вышеописанным правилам. Мы создаем две директории (для фаззинга и сбора покрытия) и копируем в них обертку и конфигурационный файл. Далее, как показано выше, собираем проект в директории для фаззинга и инструментируем `.dll` модуль проекта. В директории покрытия собирать фазз-таргет необязательно, он будет собран автоматически при запуске сбора покрытия через Sydr-Fuzz через `dotnet build`. Если нужно собрать проект с определенными настройками, то можно смело это делать, в таком случае нужно собрать его так, чтобы все `.dll` файлы лежали внутри директории `bin`.
+
 ## Фаззинг
 
 Теперь, перейдем к фаззингу! Запустим `Sydr-Fuzz` следующей командой:
