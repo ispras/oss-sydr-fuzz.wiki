@@ -110,17 +110,16 @@ public class Program
 [sharpfuzz]
 args = "-i /corpus -t 10000 -x /yaml.dict"
 target = "/build_fuzz/bin/fuzz.dll @@"
+casr_bin = "/build_fuzz/bin/release/net8.0/fuzz.dll"
 jobs = 2
 
 [cov]
-target = "/build_cov/Program.cs"
-source = "/YamlDotNet"
 build_dir = "/build_cov"
 ```
 
 Здесь таблица `[sharpfuzz]` отвечает за конфигурацию запуска фаззера `AFL++`. ``args`` - аргументы, здесь обязательно нужно указать путь до корпуса (-i /path/to/corpus), ``target`` - путь до `.dll` файла фазз-обертки, `@@` обозначают, что ввод задается через файл, без этого символа ввод будет осуществляться через стандартный ввод. И, наконец, ``jobs`` - количество потоков, в которых будет запускаться AFL++.
 
-Далее перейдем к таблице `[cov]`. Она отвечает за конфигурацию покрытия. Здесь ``target`` - путь до исходного кода обертки, ``source`` - путь до директории с исходным кодом проекта, ``build_dir`` - директория, в которой находится фазз-таргет.
+Далее перейдем к таблице `[cov]`. Она отвечает за конфигурацию покрытия. Здесь ``build_dir`` - директория, в которой находится фазз-таргет.
 
 Для сбора покрытия необходимо создать отдельную директорию и скопировать туда фазз-обертку (ту же самую, что и для фаззинга). `.csproj` файл конфигурируется аналогично сборке под фаззинг:
 
@@ -211,13 +210,17 @@ sydr-fuzz -c parse_yaml.toml cmin
 
 ## Покрытие
 
-Для сбора покрытия C# кода мы используем 2 инструмента: [minicover](https://github.com/lucaslorentz/minicover) и [AltCover](https://github.com/SteveGilham/altcover). `minicover` используется для форматов `html`, `clover`, `coveralls`, `xml`, `opencover`, `cobertura`, `text`; `AltCover` - для форматов `html` или `lcov`. По умолчанию используется `minicover`, но если нужно использовать `AltCover`, то в конфигурационном файле нужно задать таблицу `[cov]` в следующем виде:
+Для сбора покрытия C# кода мы используем 2 инструмента: [minicover](https://github.com/lucaslorentz/minicover) и [AltCover](https://github.com/SteveGilham/altcover). `minicover` используется для форматов `html`, `clover`, `coveralls`, `xml`, `opencover`, `cobertura`, `text`; `AltCover` - для форматов `html` или `lcov`. По умолчанию используется `AltCover` (так как он позволяет собирать покрытие в параллельном режиме), но если нужно использовать `minicover`, то в конфигурационном файле нужно задать таблицу `[cov]` в следующем виде:
 
 ```toml
 [cov]
+target = "/build_cov/Program.cs"
+source = "/YamlDotNet"
 build_dir = "/build_cov"
-use_minicover = false
+use_minicover = true
 ```
+
+Здесь ``target`` - путь до исходного кода обертки, ``source`` - путь до директории с исходным кодом проекта, ``build_dir`` - директория, в которой находится фазз-таргет, ``use_minicover`` - флаг, указывающий на то, что используется инструмент `minicover` (по умолчанию он равен false).
 
 Соберем покрытие!
 
@@ -249,6 +252,82 @@ use_minicover = false
 
 ![minicover_html](https://github.com/ispras/oss-sydr-fuzz/assets/124502670/0aaff2ef-35a0-4a8c-b6dd-d4278cc29782)
 
+В случае сбора покрытия с помощью инструмента `AltCover`, можно дополнительно воспользоваться инструментом [reportgenerator](https://github.com/danielpalme/ReportGenerator). С помощью него можно сгенерировать покрытие в многих форматах, используя `.xml` файл, сгенерированный после работы `AltCover`:
+
+```
+    $ reportgenerator -reports:/fuzz/parse_yaml-out/coverage/coverage.xml -reporttypes:Html -targetdir:/fuzz/parse_yaml-out/coverage/html
+```
+В опции `-reporttypes:` следует указать желаемый формат. В результате в директории /fuzz/parse_yaml-out/coverage/html будет находиться отчет о покрытии в формате `html`.
+
+## Сортировка аварийных завершений
+
+Наконец, можно применить [Casr](https://github.com/ispras/casr) для анализа и сортировки аварийных завершений. Но перед этим в конфигурационный файл необходимо добавить поле `casr_bin`, где нужно указать путь до бинарного файла, не проинструментированного Sharpfuzz:
+
+```
+[sharpfuzz]
+target = "/build_fuzz/bin/fuzz.dll @@"
+casr_bin = "/build_fuzz/bin/release/net8.0/fuzz.dll"
+```
+
+Теперь запустим анализ аварийных завершений с помощью Casr:
+
+```
+# sydr-fuzz -c parse_yaml.toml casr
+```
+
+О Casr можно узнать больше в репозитории [Casr](https://github.com/ispras/casr) или из [гайда](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzzing-FreeImage-project-with-Sydr-and-AFLplusplus#crash-triage).
+
+Вывод команды будет следующим:
+
+```
+[2024-04-10 14:06:14] [INFO] [CASR-AFL] Analyzing 265 files...
+[2024-04-10 14:06:14] [INFO] [CASR-AFL] Timeout for target execution is 30 seconds
+[2024-04-10 14:06:14] [INFO] [CASR-AFL] Generating CASR reports...
+[2024-04-10 14:06:14] [INFO] [CASR-AFL] Using 8 threads
+[2024-04-10 14:06:15] [INFO] [CASR-AFL] Progress: 16/265
+[2024-04-10 14:06:16] [INFO] [CASR-AFL] Progress: 36/265
+...
+[2024-04-10 14:06:26] [INFO] [CASR-AFL] Progress: 235/265
+[2024-04-10 14:06:27] [INFO] [CASR-AFL] Progress: 256/265
+[2024-04-10 14:06:28] [INFO] [CASR-AFL] Deduplicating CASR reports...
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Number of reports before deduplication: 265. Number of reports after deduplication: 8
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Clustering CASR reports...
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Number of clusters: 5
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] ==> <cl1>
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Crash: /fuzz/parse_yaml-out/casr/cl1/id:000011,sig:02,src:000333,time:3317,execs:15906,op:havoc,rep:2
+[2024-04-10 14:06:29] [INFO] [CASR-AFL]   casrep: NOT_EXPLOITABLE: System.InvalidOperationException: /YamlDotNet/YamlDotNet/Core/Parser.cs:312
+[2024-04-10 14:06:29] [INFO] [CASR-AFL]   Similar crashes: 1
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Cluster summary -> System.InvalidOperationException: 1
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] ==> <cl2>
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Crash: /fuzz/parse_yaml-out/casr/cl2/id:000054,sig:02,src:000993,time:35940,execs:149891,op:havoc,rep:1
+[2024-04-10 14:06:29] [INFO] [CASR-AFL]   casrep: NOT_EXPLOITABLE: System.ArgumentOutOfRangeException: /YamlDotNet/YamlDotNet/Core/Scanner.cs:2001
+[2024-04-10 14:06:29] [INFO] [CASR-AFL]   Similar crashes: 1
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Cluster summary -> System.ArgumentOutOfRangeException: 1
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] ==> <cl3>
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Crash: /fuzz/parse_yaml-out/casr/cl3/id:000065,sig:02,src:000835,time:69261,execs:299637,op:havoc,rep:2
+[2024-04-10 14:06:29] [INFO] [CASR-AFL]   casrep: NOT_EXPLOITABLE: System.ArgumentException: /YamlDotNet/YamlDotNet/Core/TagName.cs:46
+[2024-04-10 14:06:29] [INFO] [CASR-AFL]   Similar crashes: 1
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Cluster summary -> System.ArgumentException: 1
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] ==> <cl4>
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Crash: /fuzz/parse_yaml-out/casr/cl4/id:000000,sig:02,src:000023,time:198,execs:1077,op:havoc,rep:6
+[2024-04-10 14:06:29] [INFO] [CASR-AFL]   casrep: NOT_EXPLOITABLE: System.ArgumentException: /YamlDotNet/YamlDotNet/Core/TagName.cs:51
+[2024-04-10 14:06:29] [INFO] [CASR-AFL]   Similar crashes: 2
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Cluster summary -> System.ArgumentException: 2
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] ==> <cl5>
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Crash: /fuzz/parse_yaml-out/casr/cl5/id:000000,sig:02,src:000000,time:53,execs:474,op:havoc,rep:2
+[2024-04-10 14:06:29] [INFO] [CASR-AFL]   casrep: NOT_EXPLOITABLE: System.ArgumentNullException: /YamlDotNet/YamlDotNet/Core/Tokens/TagDirective.cs:81
+[2024-04-10 14:06:29] [INFO] [CASR-AFL]   Similar crashes: 3
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Cluster summary -> System.ArgumentNullException: 3
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] SUMMARY -> System.ArgumentException: 3 System.ArgumentNullException: 3 System.ArgumentOutOfRangeException: 1 System.InvalidOperationException: 1
+[2024-04-10 14:06:29] [INFO] Crashes and Casr reports are saved in /fuzz/parse_yaml-out/casr
+```
+
+В результате работы Casr сократил количество крешей с 265 до 8! А затем разбил их на 5 кластеров. Далее рассмотрим отчет работы Casr на одном из крешей (файл `.casrep`):
+
+![Screenshot from 2024-04-10 14-13-05](https://github.com/ispras/oss-sydr-fuzz/assets/124502670/b586787a-0d7b-429e-bb65-3952fe521eea)
+
+В отчете указаны место ошибки, стектрейс, информация об окружении и многое другое, что будет полезно для анализа ошибок!
+
 ## Заключение
 
-В данной статье был показан подход к фаззингу C# кода с помощью инструмента Sydr-Fuzz. Были поддержаны такие этапы, как запуск фаззинга, минимизация корпуса и сбор покрытия, а главное, все эти этапы можно быстро и удобно запускать через Sydr-Fuzz!
+В данной статье был показан подход к фаззингу C# кода с помощью инструмента Sydr-Fuzz. Были поддержаны такие этапы, как запуск фаззинга, минимизация корпуса, сбор покрытия и анализ аварийных завершений, а главное, все эти этапы можно быстро и удобно запускать через Sydr-Fuzz!
