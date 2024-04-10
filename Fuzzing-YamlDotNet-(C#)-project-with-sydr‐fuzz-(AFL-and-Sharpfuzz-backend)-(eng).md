@@ -108,17 +108,16 @@ Let's have a look at the `YamlDotNet` project configuration file [parse_yaml.tom
 [sharpfuzz]
 args = "-i /corpus -t 10000 -x /yaml.dict"
 target = "/build_fuzz/bin/fuzz.dll @@"
+casr_bin = "/build_fuzz/bin/release/net8.0/fuzz.dll"
 jobs = 2
 
 [cov]
-target = "/build_cov/Program.cs"
-source = "/YamlDotNet"
 build_dir = "/build_cov"
 ```
 
-Here the `[sharpfuzz]` table is responsible for the configuration of the `AFL++` fuzz launcher. ``args`` - arguments, here we need to specify the path to the corpus directory (-i /path/to/corpus), ``target`` - path to `.dll` file of the fuzz-target, `@@` shows that input is specified through the file, without this input will be provided through stdin. Finally, ``jobs`` is the number of threads in which AFL++ will be run.
+Here the `[sharpfuzz]` table is responsible for the configuration of the `AFL++` fuzzer launch options. ``args`` - arguments, here it is obligatory to specify the path to the corpus (-i /path/to/corpus), ``target`` - path to `.dll` file of the fuzz-target, `@@` here denotes that input is specified through the file, without this symbol input will be done through standard input, ``casr_bin`` - path to `.dll` file of the fuzz-target that is not instrumented by Sharpfuzz (this field is mandatory if the `sydr-fuzz casr` command will be used to analyze crash severity). Finally, ``jobs`` is the number of threads in which AFL++ will be run.
 
-Next, let's move on to the `[cov]` table. It is responsible for the coverage configuration. Here ``target`` is the path to the source code of the fuzz-target, ```source`` is the path to the directory with the source code of the project, ``build_dir`` is the directory where the fuzz-target is built.
+Next, let's move on to the `[cov]` table. It is responsible for the coverage configuration. Here ``build_dir`` is the directory where the fuzz-target is located and built.
 
 To build coverage, you need to create a separate directory and copy the fuzz-target (the same one used for fuzzing) there. The `.csproj` file is configured in the same way as for fuzzing:
 
@@ -209,13 +208,17 @@ Now our corpus has shrunk by a factor of about 5! Now we can move to the code co
 
 ## Coverage
 
-We use 2 tools to collect C# code coverage: [minicover](https://github.com/lucaslorentz/minicover) and [AltCover](https://github.com/SteveGilham/altcover). `minicover` is used for `html`, `clover`, `coveralls`, `xml`, `opencover`, `cobertura`, `text` formats; `AltCover` is used for `html` or `lcov` formats. By default `minicover` is used, but if `AltCover` is to be used, the `[cov]` table must be set in the configuration file in the following form:
+We use 2 tools to collect C# code coverage: [minicover](https://github.com/lucaslorentz/minicover) and [AltCover](https://github.com/SteveGilham/altcover). `minicover` is used for `html`, `clover`, `coveralls`, `xml`, `opencover`, `cobertura`, `text` formats; `AltCover` is used for `html` or `lcov` formats. By default `AltCover` is used (because it allows to collect coverage in parallel mode), but if it is necessary to use `minicover`, then in the configuration file it is necessary to set the table `[cov]` in the following form:
 
 ```toml
 [cov]
+target = "/build_cov/Program.cs"
+source = "/YamlDotNet"
 build_dir = "/build_cov"
-use_minicover = false
+use_minicover = true
 ```
+
+Here ``target`` is the path to the source code of the target, ```source`` is the path to the directory with the project's source code, ``build_dir`` is the directory where the fuzz-target is located and built, ``use_minicover`` is a flag indicating that the `minicover` tool is used (it's default value is false).
 
 Now let's collect the coverage!
 
@@ -247,6 +250,85 @@ The coverage (in the case of `minicover` in `html` format) would look like this:
 
 ![minicover_html](https://github.com/ispras/oss-sydr-fuzz/assets/124502670/0aaff2ef-35a0-4a8c-b6dd-d4278cc29782)
 
+In case of collecting coverage with the `AltCover` tool, you can additionally use the [reportgenerator](https://github.com/danielpalme/ReportGenerator) tool. It can be used to generate coverage in many formats using `.xml` file generated after `AltCover` operation:
+
+```
+    $ reportgenerator -reports:/fuzz/parse_yaml-out/coverage/coverage.xml -reporttypes:Html -targetdir:/fuzz/parse_yaml-out/coverage/html
+```
+
+In the `-reporttypes:` option, specify the desired format. As a result, the directory /fuzz/parse_yaml-out/coverage/html will contain the coverage report in `html` format.
+
+## Crash Triage
+
+Finally, we can use [Casr](https://github.com/ispras/casr) to analyze crash severity. But before that, you should add a ``casr_bin`` field to the configuration file to `[sharpfuzz]` table, where you should specify the path to the binary file that not instrumented by Sharpfuzz:
+
+```
+[sharpfuzz]
+...
+target = "/build_fuzz/bin/fuzz.dll @@"
+casr_bin = "/build_fuzz/bin/release/net8.0/fuzz.dll"
+...
+```
+
+Now let's run a crash analysis using Casr:
+
+```
+    $ sydr-fuzz -c parse_yaml.toml casr
+```
+
+You can learn more about Casr in the [Casr] repository(https://github.com/ispras/casr) or from [guide](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzzing-FreeImage-project-with-Sydr-and-AFLplusplus#crash-triage).
+
+The output of the command will be as follows:
+
+```
+[2024-04-10 14:06:14] [INFO] [CASR-AFL] Analyzing 265 files...
+[2024-04-10 14:06:14] [INFO] [CASR-AFL] Timeout for target execution is 30 seconds
+[2024-04-10 14:06:14] [INFO] [CASR-AFL] Generating CASR reports...
+[2024-04-10 14:06:14] [INFO] [CASR-AFL] Using 8 threads
+[2024-04-10 14:06:15] [INFO] [CASR-AFL] Progress: 16/265
+[2024-04-10 14:06:16] [INFO] [CASR-AFL] Progress: 36/265
+...
+[2024-04-10 14:06:26] [INFO] [CASR-AFL] Progress: 235/265
+[2024-04-10 14:06:27] [INFO] [CASR-AFL] Progress: 256/265
+[2024-04-10 14:06:28] [INFO] [CASR-AFL] Deduplicating CASR reports...
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Number of reports before deduplication: 265. Number of reports after deduplication: 8
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Clustering CASR reports...
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Number of clusters: 5
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] ==> <cl1>
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Crash: /fuzz/parse_yaml-out/casr/cl1/id:000011,sig:02,src:000333,time:3317,execs:15906,op:havoc,rep:2
+[2024-04-10 14:06:29] [INFO] [CASR-AFL]   casrep: NOT_EXPLOITABLE: System.InvalidOperationException: /YamlDotNet/YamlDotNet/Core/Parser.cs:312
+[2024-04-10 14:06:29] [INFO] [CASR-AFL]   Similar crashes: 1
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Cluster summary -> System.InvalidOperationException: 1
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] ==> <cl2>
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Crash: /fuzz/parse_yaml-out/casr/cl2/id:000054,sig:02,src:000993,time:35940,execs:149891,op:havoc,rep:1
+[2024-04-10 14:06:29] [INFO] [CASR-AFL]   casrep: NOT_EXPLOITABLE: System.ArgumentOutOfRangeException: /YamlDotNet/YamlDotNet/Core/Scanner.cs:2001
+[2024-04-10 14:06:29] [INFO] [CASR-AFL]   Similar crashes: 1
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Cluster summary -> System.ArgumentOutOfRangeException: 1
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] ==> <cl3>
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Crash: /fuzz/parse_yaml-out/casr/cl3/id:000065,sig:02,src:000835,time:69261,execs:299637,op:havoc,rep:2
+[2024-04-10 14:06:29] [INFO] [CASR-AFL]   casrep: NOT_EXPLOITABLE: System.ArgumentException: /YamlDotNet/YamlDotNet/Core/TagName.cs:46
+[2024-04-10 14:06:29] [INFO] [CASR-AFL]   Similar crashes: 1
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Cluster summary -> System.ArgumentException: 1
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] ==> <cl4>
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Crash: /fuzz/parse_yaml-out/casr/cl4/id:000000,sig:02,src:000023,time:198,execs:1077,op:havoc,rep:6
+[2024-04-10 14:06:29] [INFO] [CASR-AFL]   casrep: NOT_EXPLOITABLE: System.ArgumentException: /YamlDotNet/YamlDotNet/Core/TagName.cs:51
+[2024-04-10 14:06:29] [INFO] [CASR-AFL]   Similar crashes: 2
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Cluster summary -> System.ArgumentException: 2
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] ==> <cl5>
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Crash: /fuzz/parse_yaml-out/casr/cl5/id:000000,sig:02,src:000000,time:53,execs:474,op:havoc,rep:2
+[2024-04-10 14:06:29] [INFO] [CASR-AFL]   casrep: NOT_EXPLOITABLE: System.ArgumentNullException: /YamlDotNet/YamlDotNet/Core/Tokens/TagDirective.cs:81
+[2024-04-10 14:06:29] [INFO] [CASR-AFL]   Similar crashes: 3
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] Cluster summary -> System.ArgumentNullException: 3
+[2024-04-10 14:06:29] [INFO] [CASR-AFL] SUMMARY -> System.ArgumentException: 3 System.ArgumentNullException: 3 System.ArgumentOutOfRangeException: 1 System.InvalidOperationException: 1
+[2024-04-10 14:06:29] [INFO] Crashes and Casr reports are saved in /fuzz/parse_yaml-out/casr
+```
+
+As a result of the work, Casr reduced the number of crashes from 265 to 8! And then split them into 5 clusters. Next, let's consider the report of Casr work on one of the crosses (`.casrep` file inside the output directory):
+
+![Screenshot from 2024-04-10 14-13-05](https://github.com/ispras/oss-sydr-fuzz/assets/124502670/b586787a-0d7b-429e-bb65-3952fe521eea)
+
+The report includes crashline, stacktrace, environment information, and more, which will be useful for analyzing bugs!
+
 ## Conclusion
 
-This paper showed an approach to fuzzing C# code using the Sydr-Fuzz tool. Steps such as fuzzing, case minimization and coverage collection were supported, and most importantly, all of these steps can be run quickly and easily through Sydr-Fuzz!
+This paper showed an approach to fuzzing C# code using the Sydr-Fuzz tool. Steps such as fuzzing, case minimization, coverage collection and crash triage were supported, and most importantly, all of these steps can be run quickly and easily through Sydr-Fuzz!
