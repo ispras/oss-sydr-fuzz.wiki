@@ -91,7 +91,7 @@ or
 </ItemGroup>
 ```
 
-After that, you need to build the fuzz-target and instrument it for fuzzing using the Sharpfuzz tool:
+After that, you need to build the fuzz-target and instrument it for fuzzing using the Sharpfuzz tool. It is strongly recommended to use the `-p:CheckForOverfllowUnderflow=true` compiler option when building a target. This enables the check of integer overflow in runtime, leading to catching bugs that won't be detected by the fuzzer.
 
 ```bash
     $ dotnet publish build_fuzz.csproj -c release -o bin
