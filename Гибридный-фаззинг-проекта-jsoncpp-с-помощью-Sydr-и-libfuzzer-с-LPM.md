@@ -52,7 +52,7 @@ libfuzzer с LPM аналитику требуется:
 ### Написание фаззинг-цели
 Рассмотрим простую фаззинг-цель с вызовом функции `parse` из проекта [jsoncpp](https://github.com/open-source-parsers/jsoncpp).
 
-```
+```cpp
 // Copyright 2007-2019 The JsonCpp Authors
 // Distributed under MIT license, or public domain if desired and
 // recognized in your jurisdiction.
@@ -110,7 +110,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
 ```
 
 Аналогичная реализация фаззинг-цели с использованием LPM выглядит следующим образом. 
-```
+```cpp
 // Copyright 2020 Google Inc.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -188,7 +188,7 @@ DEFINE_PROTO_FUZZER(const json_proto::JsonParseAPI &json_proto) {
 В ней содержатся [различные типы сообщений](https://protobuf.dev/programming-guides/proto2/#adding-types), включая "заглавное" сообщение типа `JsonParserAPI` и остальные типы, используемые как поля других сообщений. Помимо типа поле обладает дополнительной характеристикой
 [кардинальности](https://protobuf.dev/programming-guides/proto2/#field-labels), указывающей возможное количество таких полей в сообщении.
 
-```
+```cpp
 syntax = "proto2";
 
 package json_proto;
@@ -267,7 +267,7 @@ starter {
 
 Возвращаясь к недостающим частям фаззинг-цели, можно найти объявление функции `Convert` в файле `json_proto_converter.h` (а также соответствующий [код `json_proto_converter.cc`](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/jsoncpp/json_proto_converter.cc) перевода protobuf-сообщений в json-строку). Данный код конвертации автору фаззинг-цели для LPM требуется написать самостоятельно.
 
-```
+```cpp
 // Copyright 2020 Google Inc.
 // Modifications copyright (C) 2024 ISP RAS
 //
@@ -335,7 +335,7 @@ class JsonProtoConverter {
 `std::string ConvertOneProtoInput(const json_proto::JsonParseAPI &msg)`. 
 В качестве возвращаемого значения для данной функции ожидается строка, которая будет сохранена в виде json-файла для последующего запуска Sydr. Выглядит это следующим образом:
 
-```
+```cpp
 // embodies std::string ConvertOneProtoInput(arg)
 // here arg = 'const json_proto::JsonParseAPI &msg'
 DEFINE_CONVERT_PB(const json_proto::JsonParseAPI &msg) {
@@ -370,7 +370,7 @@ DEFINE_CONVERT_PB(const json_proto::JsonParseAPI &msg) {
 Для реализации данной функции понадобятся методы конструирования protobuf-сообщений, в случае C++ это в основном [методы аллокации памяти `google::protobuf::Arena`](https://protobuf.dev/reference/cpp/arenas) (например, `set_allocated_<field_name>` или `AddAllocated` для добавления значений в поля). После парсинга строки, который здесь рекурсивно выполняется [вспомогательными функциями](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/jsoncpp/packer/json_packer.cc#L112), заполняем соответствующие поля сообщения `msg` (в данном случае, с помощью `msg.set_settings(1)` и `msg.set_allocated_starter(st)`).
 Так как это не вполне строгий парсер json, а, скорее, средство для оркестрации разнородных корпусов при фаззинге, то пробельные символы во всей строке `data` удаляются ради упрощения.
 
-```
+```cpp
 // embodies void ConvertOneDataInput(PackerProtoType &msg, std::string data)
 // here PackerProtoType = 'json_proto::JsonParseAPI'
 DEFINE_CONVERT_DATA(json_proto::JsonParseAPI &msg, std::string data) {
