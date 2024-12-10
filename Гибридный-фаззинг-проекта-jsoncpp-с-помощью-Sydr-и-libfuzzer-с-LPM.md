@@ -188,7 +188,7 @@ DEFINE_PROTO_FUZZER(const json_proto::JsonParseAPI &json_proto) {
 В ней содержатся [различные типы сообщений](https://protobuf.dev/programming-guides/proto2/#adding-types), включая "заглавное" сообщение типа `JsonParserAPI` и остальные типы, используемые как поля других сообщений. Помимо типа поле обладает дополнительной характеристикой
 [кардинальности](https://protobuf.dev/programming-guides/proto2/#field-labels), указывающей возможное количество таких полей в сообщении.
 
-```cpp
+```protobuf
 syntax = "proto2";
 
 package json_proto;
@@ -223,7 +223,7 @@ message JsonValue {
 ```
 
 Таким образом, с помощью данной спецификации файл в формате json:
-```
+```json
 {
     "list" : {
         "id" : 1 ,
@@ -232,6 +232,7 @@ message JsonValue {
 }
 ```
 можно представить в качестве следующего набора вложенных сообщений:
+
 ```
 settings: 1
 starter {
@@ -316,7 +317,7 @@ class JsonProtoConverter {
 ```
 
 Так как `json_proto_converter.cc` не добавляет пробельные символы при восстановлении формата json, результатом вызова функции `Convert` для protobuf-сообщения из предыдущего примера будет:
-```
+```json
 {"list":{"id":1,"name":"Bobby"}}
 ```
 
@@ -426,7 +427,7 @@ DEFINE_CONVERT_DATA(json_proto::JsonParseAPI &msg, std::string data) {
   *0\*. Создать директорию `/proto` и скопировать туда фаззинг-цель `jsoncpp_fuzz_proto.cc`, спецификацию `json.proto`, файлы с функциями конвертации `json_proto_converter.cc ` и `json_proto_converter.h`.*
 
   1. Склонировать и собрать библиотеку LPM:
-```
+```bash
 git clone --depth 1 https://github.com/google/libprotobuf-mutator.git
 mkdir LPM && cd LPM && cmake ../libprotobuf-mutator -GNinja \
     -DLIB_PROTO_MUTATOR_DOWNLOAD_PROTOBUF=ON \
@@ -434,7 +435,7 @@ mkdir LPM && cd LPM && cmake ../libprotobuf-mutator -GNinja \
 ```
 
   2. Скомпилировать спецификацию `json.proto`:
-```
+```bash
 mkdir genfiles && /path-to/LPM/external.protobuf/bin/protoc /proto/json.proto \
     --cpp_out=genfiles --proto_path=/proto
 ```
@@ -475,7 +476,7 @@ Packer-утилиту также удобно использовать для г
 ```
 Пример запуска утилиты для формирования корпуса protobuf-сообщений с помощью скрипта `prepare_corpus.sh` из корпуса json-файлов `/corpus`:
 
-```
+```bash
 #!/bin/bash
 
 mkdir -p /proto/corpus
