@@ -56,7 +56,50 @@ file = "/xlnt/source/worksheet/worksheet.cpp"
 line = 1086
 ```
 
-Перейдём к сборке фаззинг цели. Сборка программы для LibAFL-DiFuzz выполняется в несколько этапов: предварительная сборка с добавлением отладочной информации, статический анализ полученного бинарного файла инструментом DiFuzz, повторная сборка  при помощи инструментирующих компиляторов libafl_cc/libafl_cxx. Первые 2 этапа содержатся в цели difuzz Makefile.toml, последний – в цели target.
+Перейдём к сборке фаззинг цели. Всё необходимое окружение будет установлено в Docker образ, который будет собран по соответствующему Dockerfile_libafl:
+
+```DockerFile
+ARG BASE_IMAGE="sydr/ubuntu22.04-sydr-fuzz"
+FROM $BASE_IMAGE
+
+ARG SYDR_ARCHIVE="./sydr.zip"
+
+WORKDIR /
+
+# Clone target from GitHub.
+RUN git clone https://github.com/tfussell/xlnt
+
+WORKDIR /xlnt
+
+# Checkout specified commit. It could be updated later.
+RUN git checkout 3a279fcaab3432bb851c7976d4591f9505c3462a && git submodule update --init --recursive
+
+# Copy build script and targets.
+COPY save.cc load.cc ./
+
+# Copy LibAFL-DiFuzz target template.
+COPY directed_target /directed_target
+
+WORKDIR /directed_target
+
+# Build xlnt for LibAFL-DiFuzz.
+ADD ${SYDR_ARCHIVE} ./
+RUN unzip -o ${SYDR_ARCHIVE} && rm ${SYDR_ARCHIVE}
+RUN OUT_DIR=/ cargo make all
+
+# Prepare seed corpus.
+RUN mkdir /corpus && find /xlnt -name "*.xlsx" | xargs -I {} cp {} /corpus
+RUN cp -r /corpus /save_corpus
+RUN for file in /save_corpus/*; do sed -i '1s/^/\x00\x05/' $file; done
+```
+
+Соберём образ при помощи команды:
+
+    sudo docker build --build-arg SYDR_ARCHIVE="difuzz.zip" -t oss-sydr-fuzz-libafl-xlnt -f ./Dockerfile_libafl .
+
+Стоит обратить внимание, что для сборки докера понадобится архив difuzz.zip, содержащий бинарные файлы и библиотеки, необходимые для работы LibAFL-DiFuzz. Команда `OUT_DIR=/ cargo make all` выполняет сборку целей debug, target, coverage и casr из Makefile.toml.
+
+Сборка программы непосредственно для фаззера LibAFL-DiFuzz выполняется в несколько этапов: предварительная сборка с добавлением отладочной информации, статический анализ полученного бинарного файла инструментом DiFuzz, повторная сборка  при помощи инструментирующих компиляторов libafl_cc/libafl_cxx. Первые 2 этапа содержатся в цели difuzz Makefile.toml, последний – в цели target.
 
 Для запуска статического анализа программы посредством инструмента DiFuzz необходимо указать путь до конфигурационного файла config.toml и до бинарного файла программы, полученного в результате сборки wllvm/wllvm++, а также аргументы, специфичные для анализа. После этапа статического анализа создаётся вспомогательный конфигурационный файл ets.toml, а также сохраняются в формате DOT граф вызовов и ГПУ целевых функций программы вместе с их деревьями доминаторов. Файл ets.toml используется при повторной сборке программы инструментирующими компиляторами. Запустим отдельно цель difuzz:
 
