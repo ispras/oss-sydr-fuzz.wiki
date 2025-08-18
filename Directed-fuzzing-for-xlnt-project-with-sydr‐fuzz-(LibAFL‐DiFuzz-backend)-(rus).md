@@ -8,23 +8,23 @@
 
 ## Подготовка фаззинг-цели
 
-Первым делом подготовим фаззинг цель. Это понятие для направленного фаззинга несколько отличается от стандартного понимания фаззинг цели. Задача направленного фаззинга - обеспечить достижение заданных точек в коде - требует наличия некоторой общей точки входа в программу, из которой эти точки должны быть достижимы. Обычно в качестве точки входа берётся функция main(), поскольку из неё можно добраться в любую точку программы. Однако в случае библиотеки необходимо написать обёртку на одну или несколько её функций, учитывая достижимость целевых точек.
+Первым делом подготовим фаззинг цель. Это понятие для направленного фаззинга несколько отличается от стандартного понимания фаззинг цели. Задача направленного фаззинга - обеспечить достижение заданных точек в коде - требует наличия некоторой общей точки входа в программу, из которой эти точки должны быть достижимы. Обычно в качестве точки входа берётся функция _main_, поскольку из неё можно добраться в любую точку программы. Однако в случае библиотеки необходимо написать обёртку на одну или несколько её функций, учитывая достижимость целевых точек.
 
-Для нашего примера вполне подойдёт функция load() и обёртка, используемая в [этом гайде](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzing-xlnt-project-with-sydr-fuzz-for-fun-and-profit-%28rus%29). Нам понадобится сборка с функцией main(), что отражено в соответствующем [скрипте сборки](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/directed_target/build_libafl_load.sh).
+Для нашего примера вполне подойдёт функция _load_ и обёртка, используемая в [этом гайде](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzing-xlnt-project-with-sydr-fuzz-for-fun-and-profit-%28rus%29). Нам понадобится сборка с функцией _main_, что отражено в соответствующем [скрипте сборки](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/directed_target/build_libafl_load.sh).
 
-Помимо самой фаззинг обёртки и скрипта сборки, применение гибридного направленного фаззинга с помощью LibAFL-DiFuzz требует подготовки специального [Makefile.toml](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/directed_target/Makefile.toml). Поддиректория directed_target директории проекта уже содержит все необходимые файлы, однако Makefile.toml можно сгенерировать по шаблону при помощи скрипта gen_target.py, указав значения аргументов, специфичных для фаззинг цели:
+Помимо самой фаззинг обёртки и скрипта сборки, применение гибридного направленного фаззинга с помощью LibAFL-DiFuzz требует подготовки специального [Makefile.toml](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/directed_target/Makefile.toml). Поддиректория _directed_target_ директории проекта уже содержит все необходимые файлы, однако Makefile.toml можно сгенерировать по шаблону при помощи скрипта _gen_target.py_, указав значения аргументов, специфичных для фаззинг цели:
 
-* -s/--script: путь до скрипта сборки фаззинг цели
-* -r/--rep-clone: bash-команда для клонирования репозитория проекта
-* -v/--version: bash-команда для перехода на определённый коммит в проекте
-* -t/--target-dir: путь до директории с исходным кодом проекта
-* -m/--main-path: путь до файла с реализацией функции main() относительно target-dir
-* -b/--bin-path: путь до бинарного файла проекта, получающегося в результате сборки, относительно target-dir
-* -a/--bin-args: аргументы для запуска бинарного файла (с "@@" вместо имени файла входных данных)
+* _-s/--script_: путь до скрипта сборки фаззинг цели
+* _-r/--rep-clone_: bash-команда для клонирования репозитория проекта
+* _-v/--version_: bash-команда для перехода на определённый коммит в проекте
+* _-t/--target-dir_: путь до директории с исходным кодом проекта
+* _-m/--main-path_: путь до файла с реализацией функции _main_ относительно _target-dir_
+* _-b/--bin-path_: путь до бинарного файла проекта, получающегося в результате сборки, относительно _target-dir_
+* _-a/--bin-args_: аргументы для запуска бинарного файла (с "_@@_" вместо имени файла входных данных)
 
-В полученном файле определены цели сборки для символьного исполнения Sydr (debug), для фаззинга LibAFL-DiFuzz (target), а также дополнительные цели сборки для анализа покрытия (coverage) и  анализа аварийных завершений (Casr).
+В полученном файле определены цели сборки для символьного исполнения Sydr (_debug_), для фаззинга LibAFL-DiFuzz (_target_), а также дополнительные цели сборки для анализа покрытия (_coverage_) и  анализа аварийных завершений (_casr_).
 
-При применении обычного гибридного фаззинга xlnt было найдено несколько крешей - возьмём некоторые из них в качестве целевых точек. Для этого добавим их в виде списка в следующий конфигурационный файл config.toml:
+При применении обычного гибридного фаззинга xlnt было найдено несколько крешей - возьмём некоторые из них в качестве целевых точек. Для этого добавим их в виде списка в следующий конфигурационный файл _config.toml_:
 
 ```toml
 [[target]]
@@ -56,7 +56,7 @@ file = "/xlnt/source/worksheet/worksheet.cpp"
 line = 1086
 ```
 
-Перейдём к сборке фаззинг цели. Всё необходимое окружение будет установлено в Docker образ, который будет собран по соответствующему Dockerfile_libafl:
+Перейдём к сборке фаззинг цели. Всё необходимое окружение будет установлено в Docker образ, который будет собран по соответствующему _Dockerfile_libafl_:
 
 ```DockerFile
 ARG BASE_IMAGE="sydr/ubuntu22.04-sydr-fuzz"
@@ -93,16 +93,54 @@ RUN cp -r /corpus /save_corpus
 RUN for file in /save_corpus/*; do sed -i '1s/^/\x00\x05/' $file; done
 ```
 
-Соберём образ при помощи команды:
+Стоит обратить внимание, что для сборки докера понадобится архив _difuzz.zip_, содержащий бинарные файлы и библиотеки, необходимые для работы LibAFL-DiFuzz. Команда `OUT_DIR=/ cargo make all` выполняет сборку целей _debug_, _target_, _coverage_ и _casr_ из _Makefile.toml_. Соберём образ при помощи команды:
 
     sudo docker build --build-arg SYDR_ARCHIVE="difuzz.zip" -t oss-sydr-fuzz-libafl-xlnt -f ./Dockerfile_libafl .
 
-Стоит обратить внимание, что для сборки докера понадобится архив difuzz.zip, содержащий бинарные файлы и библиотеки, необходимые для работы LibAFL-DiFuzz. Команда `OUT_DIR=/ cargo make all` выполняет сборку целей debug, target, coverage и casr из Makefile.toml.
+### Сборка для LibAFL-DiFuzz
 
-Сборка программы непосредственно для фаззера LibAFL-DiFuzz выполняется в несколько этапов: предварительная сборка с добавлением отладочной информации, статический анализ полученного бинарного файла инструментом DiFuzz, повторная сборка  при помощи инструментирующих компиляторов libafl_cc/libafl_cxx. Первые 2 этапа содержатся в цели difuzz Makefile.toml, последний – в цели target.
+Сборка программы непосредственно для фаззера LibAFL-DiFuzz выполняется в несколько этапов. Сначала производится предварительная сборка с добавлением отладочной информации при помощи компиляторов wllvm/wllvm++. Далее - статический анализ полученного бинарного файла инструментом DiFuzz. Для запуска статического анализа программы необходимо указать путь до конфигурационного файла _config.toml_ и до бинарного файла программы, полученного в результате сборки wllvm/wllvm++, а также аргументы, специфичные для анализа. Эти этапы описаны целью _difuzz_ в файле _Makefile.toml_:
 
-Для запуска статического анализа программы посредством инструмента DiFuzz необходимо указать путь до конфигурационного файла config.toml и до бинарного файла программы, полученного в результате сборки wllvm/wllvm++, а также аргументы, специфичные для анализа. После этапа статического анализа создаётся вспомогательный конфигурационный файл ets.toml, а также сохраняются в формате DOT граф вызовов и ГПУ целевых функций программы вместе с их деревьями доминаторов. Файл ets.toml используется при повторной сборке программы инструментирующими компиляторами. Запустим отдельно цель difuzz:
+```toml
+[tasks.difuzz_unix]
+script_runner = "@shell"
+script = '''
+cd ${PROJECT_DIR}
+export LLVM_COMPILER=clang
+export CC=wllvm; export CXX=wllvm++
+export CFLAGS="-g -fsanitize=address,integer,bounds,null,undefined,float-divide-by-zero"; export CXXFLAGS="$CFLAGS"
+python3 ${DIFUZZ_DIR_ABS}/insert_forkserver.py -a insert -l c -f /opt/StandaloneFuzzTargetMain.c
+python3 ${DIFUZZ_DIR_ABS}/insert_forkserver.py -a comment -l c -f /opt/StandaloneFuzzTargetMain.c
+cd ${OUT_DIR_ABS}
+${PROJECT_DIR}/build_libafl_load.sh
+${DIFUZZ_DIR_ABS}/difuzz -c ${PROJECT_DIR}/config.toml -b ${EXAMPLE_DIR}/build/load_libafl -e ${OUT_DIR_ABS}/ets_load.toml ${DIFUZZ_ARGS}
+${PROJECT_DIR}/build_libafl_save.sh
+${DIFUZZ_DIR_ABS}/difuzz -c ${PROJECT_DIR}/config.toml -b ${EXAMPLE_DIR}/build/save_libafl -e ${OUT_DIR_ABS}/ets_save.toml ${DIFUZZ_ARGS}
+'''
+```
 
-И цель target:
+После этапа статического анализа создаётся вспомогательный конфигурационный файл _ets.toml_, а также сохраняются в формате DOT граф вызовов и ГПУ целевых функций программы вместе с их деревьями доминаторов. Файл _ets.toml_ используется при повторной сборке программы инструментирующими компиляторами libafl_cc/libafl_cxx. Для сборки необходимо добавить вызов функции инициализации фаззинга в код функции _main_ при помощи скрипта _insert_forkserver.py_, а также обработать _ets.toml_ при помощи специального менеджера _ETS_SHARED_MANAGER_ (обеспечивает параллельную компиляцию модулей, задействуя разделяемую память). Эти действия описаны целью _target_:
+
+```toml
+[tasks.target_unix]
+script_runner = "@shell"
+script = '''
+cd ${PROJECT_DIR}
+export CC=${LIBAFL_CC}
+export CXX=${LIBAFL_CXX}
+export CFLAGS="-g -fsanitize=address,integer,bounds,null,undefined,float-divide-by-zero"; export CXXFLAGS="$CFLAGS"
+${ETS_SHARED_MANAGER} -a remove -n xlnt_load
+${ETS_SHARED_MANAGER} -a create -n xlnt_load
+${ETS_SHARED_MANAGER} -a parse -n xlnt_load -i ${OUT_DIR_ABS}/ets_load.toml
+python3 ${DIFUZZ_DIR_ABS}/insert_forkserver.py -a uncomment -l c -f /opt/StandaloneFuzzTargetMain.c
+export LIBAFL_SHARED_NAME="xlnt_load"
+${PROJECT_DIR}/build_libafl_load.sh
+mv ${EXAMPLE_DIR}/build/load_libafl ${OUT_DIR_ABS}/load_libafl
+${ETS_SHARED_MANAGER} -a dump -n xlnt_load -o ${OUT_DIR_ABS}/ets_load.toml
+${ETS_SHARED_MANAGER} -a remove -n xlnt_load
+python3 ${DIFUZZ_DIR_ABS}/insert_forkserver.py -a remove -l c -f /opt/StandaloneFuzzTargetMain.c
+'''
+dependencies = ["difuzz"]
+```
 
 После запуска этих целей, а также цели debug (и, при необходимости, coverage, casr) сборка программы для направленного фаззинга готова.
