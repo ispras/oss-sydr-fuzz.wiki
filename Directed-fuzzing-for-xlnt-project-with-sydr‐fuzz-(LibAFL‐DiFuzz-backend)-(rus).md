@@ -199,3 +199,25 @@ target = "/load_cov @@"
 <img width="1439" alt="image" src="https://github.com/user-attachments/assets/33ba9e3a-36ae-49f5-bd61-7552275126fc" />
 
 Здесь уже для каждой точки выводится минимальное время её достижения - по этим измерениям можно оценить метрику Time to Exposure (TTE).
+
+
+## Анализ результатов
+
+
+
+## Сбор покрытия
+
+<img width="1431" alt="image" src="https://github.com/user-attachments/assets/087bd8f4-9941-47b5-b783-47892fb2ce81" />
+
+<img width="1431" alt="image" src="https://github.com/user-attachments/assets/31ed3a3d-9f10-4689-92bf-ffa2fe4e7a75" />
+
+<img width="1431" alt="image" src="https://github.com/user-attachments/assets/0ebbaba4-0394-493f-9c9e-95168a8a9c46" />
+
+
+## Сортировка аварийных завершений
+
+<img width="1431" alt="image" src="https://github.com/user-attachments/assets/482fe69f-6715-468f-a1bb-c52a5e963162" />
+
+<img width="1429" alt="image" src="https://github.com/user-attachments/assets/e04a3d1e-a681-4c78-9d3a-4a3cea7ff948" />
+
+<img width="1430" alt="image" src="https://github.com/user-attachments/assets/34be9304-21a9-4fbb-be1a-3e751ce459b2" />
