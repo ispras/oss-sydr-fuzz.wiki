@@ -188,14 +188,14 @@ target = "/load_cov @@"
 
 В начале фаззинга можно увидеть, как запускаются процессы LibAFL-DiFuzz и начинают отправлять статистику по текущему состоянию:
 
-<img width="1242" height="627" alt="image" src="https://github.com/user-attachments/assets/607783f5-cb1b-4d07-bf1e-ee13619e757f" />
+<img width="1439" alt="image" src="https://github.com/user-attachments/assets/06858e71-0b6c-490d-9506-546cb0502102" />
 
 Некоторое время спустя в логах появляется информация о достижении целевых точек, заданных в _config.toml_:
 
-<img width="1242" height="330" alt="image" src="https://github.com/user-attachments/assets/37321b7b-72aa-42fe-90e9-50633af7d200" />
+<img width="1439" alt="image" src="https://github.com/user-attachments/assets/95a16dac-e932-4e86-8785-34939bdd797e" />
 
 Для каждой точки указывается время её достижения. Некоторые точки могут быть достигнуты по несколько раз - это нормально, так как при мутации инпутов может получаться множество файлов со схожими путями выполнения. По окончании анализа выводится общая статистика по всем процессам фаззера, а также список всех достигнутых целевых точек:
 
-<img width="1242" height="658" alt="image" src="https://github.com/user-attachments/assets/df068fb3-8ea6-4c32-94d8-5466dad4a94d" />
+<img width="1439" alt="image" src="https://github.com/user-attachments/assets/33ba9e3a-36ae-49f5-bd61-7552275126fc" />
 
 Здесь уже для каждой точки выводится минимальное время её достижения - по этим измерениям можно оценить метрику Time to Exposure (TTE).
