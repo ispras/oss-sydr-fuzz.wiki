@@ -150,7 +150,7 @@ dependencies = ["difuzz"]
 
 При компиляции увидим следующие логи (выставив значение переменной `LIBAFL_DEBUG_PASS=2`):
 
-<img width="1239" height="250" alt="image" src="https://github.com/user-attachments/assets/8049ef14-ff54-4599-bc1c-cac63affbebc" />
+<img width="1239" height="262" alt="image" src="https://github.com/user-attachments/assets/8049ef14-ff54-4599-bc1c-cac63affbebc" />
 
 После запуска этих целей, а также цели debug (и, при необходимости, coverage, casr) сборка программы для направленного фаззинга готова.
 
