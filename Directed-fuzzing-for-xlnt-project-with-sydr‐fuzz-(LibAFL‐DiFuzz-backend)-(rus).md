@@ -121,8 +121,8 @@ ${DIFUZZ_DIR_ABS}/difuzz -c ${PROJECT_DIR}/config.toml -b ${EXAMPLE_DIR}/build/s
 
 При запуске цели _difuzz_ увидим следующий вывод от инструмента DiFuzz:
 
-<img width="1245" height="143" alt="difuzz1" src="https://github.com/user-attachments/assets/01dbf951-d690-4ee2-a15d-dab7dc1e49a6" />
-<img width="1246" height="361" alt="image" src="https://github.com/user-attachments/assets/7e99ac05-86a4-44cc-b13f-3c25fad671a7" />
+<img width="1245" alt="difuzz1" src="https://github.com/user-attachments/assets/01dbf951-d690-4ee2-a15d-dab7dc1e49a6" />
+<img width="1246" alt="image" src="https://github.com/user-attachments/assets/7e99ac05-86a4-44cc-b13f-3c25fad671a7" />
 
 После этапа статического анализа создаётся вспомогательный конфигурационный файл _ets.toml_, а также сохраняются в формате DOT граф вызовов и ГПУ целевых функций программы вместе с их деревьями доминаторов. Файл _ets.toml_ используется при повторной сборке программы инструментирующими компиляторами libafl_cc/libafl_cxx. Для сборки необходимо добавить вызов функции инициализации фаззинга в код функции _main_ при помощи скрипта _insert_forkserver.py_, а также обработать _ets.toml_ при помощи специального менеджера _ETS_SHARED_MANAGER_ (обеспечивает параллельную компиляцию модулей, задействуя разделяемую память). Эти действия описаны целью _target_:
 
