@@ -30,7 +30,7 @@
 К примеру, для генерации Makefile.toml для xlnt можно было бы запустить скрипт с помощью следующей команды:
 
     $ python3 gen_target.py -p xlnt -s directed_target/build_libafl_load.sh -r "git clone https://github.com/tfussell/xlnt" -v "git checkout 3a279fcaab3432bb851c7976d4591f9505c3462a" \
-    $ -t xlnt -m /opt/StandaloneFuzzTargetMain.c -b build/load_libafl -a "@@" -c . --mode release --root main -l c
+        -t xlnt -m /opt/StandaloneFuzzTargetMain.c -b build/load_libafl -a "@@" -c . --mode release --root main -l c
 
 В полученном файле определены цели сборки для символьного исполнения Sydr (_debug_), для фаззинга LibAFL-DiFuzz (_target_), а также дополнительные цели сборки для анализа покрытия (_coverage_) и  анализа аварийных завершений (_casr_).
 
