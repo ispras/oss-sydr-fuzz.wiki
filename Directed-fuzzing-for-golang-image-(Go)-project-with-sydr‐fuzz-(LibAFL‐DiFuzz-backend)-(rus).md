@@ -120,7 +120,7 @@ ${DIFUZZ_DIR_ABS}/difuzz-go -r gif.main  -c ${PROJECT_DIR}/config_gif.toml  -p $
 
 Запустим цель _difuzz_ и увидим следующий вывод от инструмента DiFuzz-Go:
 
-IMG HERE
+<img width="854" height="163" alt="difuzz" src="https://github.com/user-attachments/assets/45e4e45d-90cc-456a-8d70-d27ecf5b7980" />
 
 После анализа на выходе будут получены файлы _ets_webp.toml_ и другие _ets_*.toml_ файлы, а также графы вызовов и ГПУ целевых функций программы вместе с их деревьями доминаторов в формате _.DOT_. Файлы _ets_*.toml_ используются при инструментации проекта.
 
@@ -145,7 +145,7 @@ dependencies = ["difuzz"]
 
 Выставив в инструментаторах опцию _-l debug_, проинструментируем нашу фаззинг цель. Увидим следующий вывод, означающий, что инструментация была выполнена на примере одной из функций.
 
-IMG HERE
+<img width="653" height="541" alt="goinstr" src="https://github.com/user-attachments/assets/e0711a3b-ad07-4e2a-b301-689bbad668ae" />
 
 Цели _debug_ и _coverage_ делаются проще, их можно посмотреть в том же _Makefile.toml_.
 
@@ -171,13 +171,15 @@ jobs = 2
 [difuzz]
 path = "/directed_target/sydr/difuzz/libafl_difuzz"
 target = "/difuzz_target_image_webp @@"
-args = "-j4 --sync-limit 200 --sync-jobs 2 -l64 -i /go-fuzz-corpus/webp/corpus -e /ets_webp.toml"
+args = "-j4 --sync-limit 200 --sync-jobs 2 --panic-analysis go -l64 -i /go-fuzz-corpus/webp/corpus -e /ets_webp.toml"
 casr_bin = "/sydr_image_webp"
 
 [cov]
 target = "/coverage_image_webp @@"
 source = "/image"
 ```
+
+В данном конфиге важно обратить внимание на опцию фаззера `--panic-analysis go`. Эта опция включает обработку ошибок `panic()` в Go, то есть при включенной опции инпуты, приводящие к панике, будут считаться как crash.
 
 Запускаем гибридный направленный фаззинг через Sydr-Fuzz, указав путь до конфигурационного файла _webp-libafl.toml_:
 
@@ -187,11 +189,11 @@ $ sydr-fuzz -c webp-libafl.toml run
 
 Фаззинг начался, процессы LibAFL-DiFuzz запускаются и начинают отправлять статистику по текущему состоянию:
 
-IMG HERE
+<img width="1344" height="666" alt="start" src="https://github.com/user-attachments/assets/7bff7016-3f61-49cf-a15f-f1caf44257d8" />
 
 Примерно сразу начинает появляться информация о доостигнутых целевых точках, указанных в файле _config.toml_:
 
-IMG HERE
+<img width="1308" height="360" alt="found" src="https://github.com/user-attachments/assets/0d16360a-bfde-40ec-aebc-1d985ae48699" />
 
 В информации о достижении точки указывается время её достижения. Если целевые точки были достигнуты по несколько раз - это означает, что фаззер смог сгенерировать несколько инпутов, достигающих целевую точку.
 
@@ -203,7 +205,7 @@ IMG HERE
 
 Наконец, по завешении анализа выводится информация о минимальном времени достижения каждой точки, а также информация о времени поиска ошибок и по сортировке крешей:
 
-IMG HERE
+<img width="1334" height="252" alt="final" src="https://github.com/user-attachments/assets/cb293e57-6204-4648-925e-71997245be34" />
 
 
 ## Анализ результатов
@@ -234,11 +236,11 @@ $ sydr-fuzz -c webp-libafl.toml cov-html
 
 Получаем следующий лог:
 
-IMG HERE
+<img width="1335" height="146" alt="cov" src="https://github.com/user-attachments/assets/b189c9dc-89f1-42b4-88c8-209b3497abd0" />
 
-И в HTML-отчете можно убедиться, что целевая точка, например, ?? была достигнута:
+И в HTML-отчете можно убедиться, что целевая точка, например, /image/webp/decode.go:162 была достигнута (чем более зеленый цвет у строк, тем чаще они были покрыты разными инпутами):
 
-IMG HERE
+<img width="949" height="447" alt="reached" src="https://github.com/user-attachments/assets/15ae4fc0-5d88-4b31-b03b-7e54da94ddfb" />
 
 
 ## Сортировка аварийных завершений
