@@ -83,7 +83,7 @@ rm -rf /corpus/anti-disassembler && rm /corpus/MIT_LICENSE && rm /corpus/README.
 ENV SYDR_LLVM_COV=/usr/bin/llvm-cov-20
 ```
 
-Сначала клонируется проект Goblin с GitHub, затем фиксируем определенную версию для анализа. Затем копируем в Docker необходимые файлы. Далее обратим внимание, что необходим специальный архив _${SYDR_ARCHIVE}_. Это архив, содержащий бинарные файлы и библиотеки, необходимые для работы LibAFL-DiFuzz, путь до него установлен по умолчанию как _./sydr.zip_, но путь до него можно указать во время сборки докера. Команда `OUT_DIR=/ cargo make all` выполняет сборку целей _debug_, _target_, _coverage_ и _casr_ из _Makefile.toml_. Теперь соберём образ при помощи команды:
+Сначала клонируется проект Goblin с GitHub, затем фиксируем определенную версию для анализа. Затем копируем в Docker необходимые файлы. Далее обратим внимание, что необходим специальный архив _${SYDR_ARCHIVE}_. Это архив, содержащий бинарные файлы и библиотеки, необходимые для работы LibAFL-DiFuzz, путь до него установлен по умолчанию как _./sydr.zip_, но путь до него можно указать во время сборки докера. Команда `OUT_DIR=/ cargo make all` выполняет сборку целей _difuzz_, _target_, _debug_, _coverage_ и _casr_ из _Makefile.toml_. Теперь соберём образ при помощи команды:
 
 ```bash
 $ sudo docker build --build-arg SYDR_ARCHIVE="difuzz.zip" -t oss-sydr-fuzz-libafl-goblin -f ./Dockerfile_libafl .
