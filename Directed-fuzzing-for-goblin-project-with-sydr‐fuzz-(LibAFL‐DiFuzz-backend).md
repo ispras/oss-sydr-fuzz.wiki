@@ -86,7 +86,7 @@ rm -rf /corpus/anti-disassembler && rm /corpus/MIT_LICENSE && rm /corpus/README.
 ENV SYDR_LLVM_COV=/usr/bin/llvm-cov-20
 ```
 
-First, the Goblin project is cloned from GitHub, and then a specific version is checkout for analysis. Next, the necessary files are copied into the Docker image. We need to pay attention to the fact that a special archive, _${SYDR_ARCHIVE}_, is required. This archive contains the binary files and libraries needed for LibAFL-DiFuzz to work. By default, its path is set to _./sydr.zip_, but you can specify a different path at build time. The command `OUT_DIR=/ cargo make all` builds the _debug_, _target_, _coverage_, and _casr_ targets from _Makefile.toml_. Let’s build the image using the command:
+First, the Goblin project is cloned from GitHub, and then a specific version is checkout for analysis. Next, the necessary files are copied into the Docker image. We need to pay attention to the fact that a special archive, _${SYDR_ARCHIVE}_, is required. This archive contains the binary files and libraries needed for LibAFL-DiFuzz to work. By default, its path is set to _./sydr.zip_, but you can specify a different path at build time. The command `OUT_DIR=/ cargo make all` builds the _difuzz_, _target_, _debug_, _coverage_, and _casr_ targets from _Makefile.toml_. Let’s build the image using the command:
 
 ```bash
 $ sudo docker build --build-arg SYDR_ARCHIVE="difuzz.zip" -t oss-sydr-fuzz-libafl-goblin -f ./Dockerfile_libafl .
