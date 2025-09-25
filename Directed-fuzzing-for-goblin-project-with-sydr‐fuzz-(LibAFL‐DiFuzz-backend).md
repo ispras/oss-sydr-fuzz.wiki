@@ -275,7 +275,7 @@ Crash analysis of inputs generated during fuzzing can be performed using the **C
 $ sydr-fuzz -c parse-libafl.toml casr
 ```
 
-At this stage, only objective inputs that cause crashes are analyzed. Casr produces a separate cluster hierarchy in the directory `load-libafl-out/casr`. Running the analysis makes sense once there are not only inputs that reach target points, but also crash-inputs (these start with `crash_*` after fuzzing). Running the analysis on goblin produces the following output:
+At this stage, only objective inputs that cause crashes are analyzed. Casr produces a separate cluster hierarchy in the directory `parse-libafl-out/casr`. Running the analysis makes sense once there are not only inputs that reach target points, but also crash-inputs (these start with `crash_*` after fuzzing). Running the analysis on goblin produces the following output:
 
 <img width="965" height="275" alt="Screenshot 2025-09-23 at 16 49 01" src="https://github.com/user-attachments/assets/0500842d-2295-4ca3-a147-d4ca39ed20c8" />
 
