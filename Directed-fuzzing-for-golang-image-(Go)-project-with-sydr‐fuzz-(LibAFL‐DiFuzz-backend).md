@@ -124,7 +124,7 @@ Initially, we correct the import paths in some files for proper compilation. The
 
 Let's run _difuzz_ task and then we'll see the following DiFuzz-Go tool log:
 
-IMG HERE
+<img width="854" height="163" alt="difuzz" src="https://github.com/user-attachments/assets/45e4e45d-90cc-456a-8d70-d27ecf5b7980" />
 
 As a result of the analysis, the output will include the file _ets_webp.toml_ and other _ets_*.toml_ files, as well as call graphs and CFGs of the program's target functions along with their dominator trees in _.DOT_ format. The _ets_*.toml_ files are used for project instrumentation.
 
@@ -149,7 +149,7 @@ Here we instrument the entire project source code using two instrumentors: _goin
 
 By setting the _-l debug_ option in the instrumentors, we instrument our fuzzing target. We will see the following output, indicating that the instrumentation has been performed, as shown for one of the functions.
 
-IMG HERE
+<img width="653" height="541" alt="goinstr" src="https://github.com/user-attachments/assets/e0711a3b-ad07-4e2a-b301-689bbad668ae" />
 
 Tasks for _debug_ and _coverage_ are much easier to make, they can be inspected in _Makefile.toml_ file.
 
@@ -174,13 +174,15 @@ jobs = 2
 [difuzz]
 path = "/directed_target/sydr/difuzz/libafl_difuzz"
 target = "/difuzz_target_image_webp @@"
-args = "-j4 --sync-limit 200 --sync-jobs 2 -l64 -i /go-fuzz-corpus/webp/corpus -e /ets_webp.toml"
+args = "-j4 --sync-limit 200 --sync-jobs 2 --panic-analysis go -l64 -i /go-fuzz-corpus/webp/corpus -e /ets_webp.toml"
 casr_bin = "/sydr_image_webp"
 
 [cov]
 target = "/coverage_image_webp @@"
 source = "/image"
 ```
+
+In this config, it is important to pay attention to the fuzzer option `--panic-analysis go`. This option enables the handling of `panic()` errors in Go, meaning that when this option is enabled, inputs that cause a panic will be treated as crashes.
 
 Now we can run hybrid fuzzing with Sydr-Fuzz, specifying _webp-libafl.toml_ config file:
 
@@ -190,11 +192,11 @@ $ sydr-fuzz -c webp-libafl.toml run
 
 Fuzzing has started, the LibAFL-DiFuzz processes are running and beginning to send statistics on their current status:
 
-IMG HERE
+<img width="1344" height="666" alt="start" src="https://github.com/user-attachments/assets/7bff7016-3f61-49cf-a15f-f1caf44257d8" />
 
 Almost immediately, information begins to appear about the reached target points specified in the config.toml file:
 
-IMG HERE
+<img width="1308" height="360" alt="found" src="https://github.com/user-attachments/assets/0d16360a-bfde-40ec-aebc-1d985ae48699" />
 
 The information about reaching a target point indicates the time it was achieved. If a target point is reached multiple times, it means the fuzzer was able to generate several inputs that hit that target.
 
@@ -206,7 +208,7 @@ These entries indicate whether LibAFL-DiFuzz was able (or unable) to import N ne
 
 Finally, at the end of the analysis, information is displayed about the minimum time to reach the target, as well as data on error-finding time and crash sorting:
 
-IMG HERE
+<img width="1334" height="252" alt="final" src="https://github.com/user-attachments/assets/cb293e57-6204-4648-925e-71997245be34" />
 
 
 ## Results analysis
@@ -237,11 +239,11 @@ $ sydr-fuzz -c webp-libafl.toml cov-html
 
 The resulting log shows the progress:
 
-IMG HERE
+<img width="1335" height="146" alt="cov" src="https://github.com/user-attachments/assets/b189c9dc-89f1-42b4-88c8-209b3497abd0" />
 
 In the HTML report, you can confirm that a target point, for example ??, was reached:
 
-IMG HERE
+<img width="949" height="447" alt="reached" src="https://github.com/user-attachments/assets/15ae4fc0-5d88-4b31-b03b-7e54da94ddfb" />
 
 
 ## Crash reports analysis
