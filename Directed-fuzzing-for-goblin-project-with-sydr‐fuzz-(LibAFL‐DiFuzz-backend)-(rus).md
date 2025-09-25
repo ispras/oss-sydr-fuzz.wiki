@@ -196,12 +196,14 @@ jobs = 2
 [difuzz]
 path = "/directed_target/sydr/difuzz/libafl_difuzz"
 target = "/parse_libafl_target @@"
-args = "-j4 --sync-limit 200 --sync-jobs 2 -l64 -i /corpus -e /ets_parse.toml"
+args = "-j4 --sync-limit 200 --sync-jobs 2 --panic-analysis rust -l64 -i /corpus -e /ets_parse.toml"
 casr_bin = "/casr_parse"
 
 [cov]
 target = "/cov_parse @@"
 ```
+
+В данном конфиге важно обратить внимание на опцию фаззера `--panic-analysis rust`. Эта опция включает обработку ошибок panic! в Rust, то есть при включенной опции инпуты, приводящие к панике, будут считаться как crash.
 
 Запускаем гибридный направленный фаззинг через Sydr-Fuzz, указав путь до конфигурационного файла _parse-libafl.toml_:
 
