@@ -206,6 +206,8 @@ casr_bin = "/casr_parse"
 target = "/cov_parse @@"
 ```
 
+In this config, it is important to pay attention to the fuzzer option `--panic-analysis rust`. This option enables the handling of `panic!` errors in Rust, meaning that when this option is enabled, inputs that cause a panic will be treated as crash.
+
 Now we can run hybrid fuzzing with Sydr-Fuzz, specifying _parse-libafl.toml_ config file:
 
 ```bash
