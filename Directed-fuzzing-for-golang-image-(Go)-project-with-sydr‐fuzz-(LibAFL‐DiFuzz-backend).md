@@ -224,7 +224,7 @@ Post-processing of the results involves two stages:
 
 <img width="605" height="315" alt="tree" src="https://github.com/user-attachments/assets/747010fd-a850-4e59-a5a2-5409a5cc5156" />
 
-As a result of the hybrid directed fuzzing, ?? target points were reached. Directories were created in the format _difuzz/crashes_TARGET_NAME:TARGET_LINE_, where input files that hit these points were copied. In this case, 4 `target` inputs and 1 `timeout` input were found.
+As a result of the hybrid directed fuzzing, all target points were reached. Directories were created in the format _difuzz/crashes_TARGET_NAME:TARGET_LINE_, where input files that hit these points were copied. In this case, 4 `target` inputs and 1 `timeout` input are left after minimization.
 
 
 ## Coverage collection
