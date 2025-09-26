@@ -241,7 +241,7 @@ The resulting log shows the progress:
 
 <img width="1335" height="146" alt="cov" src="https://github.com/user-attachments/assets/b189c9dc-89f1-42b4-88c8-209b3497abd0" />
 
-In the HTML report, you can confirm that a target point, for example ??, was reached:
+In the HTML report, you can confirm that a target point, for example /image/webp/reader.go:157, was reached:
 
 <img width="949" height="447" alt="reached" src="https://github.com/user-attachments/assets/15ae4fc0-5d88-4b31-b03b-7e54da94ddfb" />
 
