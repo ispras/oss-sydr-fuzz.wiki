@@ -254,11 +254,7 @@ Crash analysis of inputs generated during fuzzing can be performed using the **C
 $ sydr-fuzz -c webp-libafl.toml casr
 ```
 
-At this stage, only objective inputs that cause crashes are analyzed. Casr produces a separate cluster hierarchy in the directory `webp-libafl-out/casr`. Running the analysis makes sense once there are not only inputs that reach target points, but also crash-inputs (these start with `crash_*` after fuzzing). Running the analysis on goblin produces the following output:
-
-IMG HERE
-
-In this case, ?? clusters were created, with a total of ?? crashes of type ??.
+At this stage, only objective inputs that cause crashes are analyzed. Casr produces a separate cluster hierarchy in the directory `webp-libafl-out/casr`. Running the analysis makes sense once there are not only inputs that reach target points, but also crash-inputs (these start with `crash_*` after fuzzing).
 
 
 ## Conclusion
