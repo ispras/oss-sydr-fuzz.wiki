@@ -1,6 +1,7 @@
 # Tutorials and User Guides
 
 * **C/C++**: Fuzzing xlnt project with sydr-fuzz for fun and profit [ [[eng|Fuzzing xlnt project with sydr-fuzz for fun and profit]] ] [ [[rus|Fuzzing xlnt project with sydr-fuzz for fun and profit (rus)]] ]
+* **C/C++**: Directed hybrid fuzzing xlnt project with sydr-fuzz (LibAFL-DiFuzz backend) [ [[eng|Directed fuzzing for xlnt project with sydr‐fuzz (LibAFL‐DiFuzz backend)]] ] [ [[rus|Directed fuzzing for xlnt project with sydr‐fuzz (LibAFL‐DiFuzz backend) (rus)]] ]
 * **C/C++**: Fuzzing FreeImage project with Sydr and AFLplusplus [ [[eng|Fuzzing FreeImage project with Sydr and AFLplusplus]] ] [ [[rus|Fuzzing FreeImage project with Sydr and AFLplusplus (rus)]] ]
 * **Rust**: Fuzzing goblin project with Sydr and AFLplusplus [ [[eng|Fuzzing goblin (Rust:crab:!) project with Sydr and AFLplusplus]]] [ [[rus|Fuzzing goblin (Rust:crab:!) project with Sydr and AFLplusplus (rus)]] ]
 * **Python**: Fuzzing ruamel-yaml project with  sydr-fuzz (Atheris backend) [ [[eng|Fuzzing ruamel-yaml (Python) project with  sydr-fuzz (Atheris backend)]] ] [ [[rus|Fuzzing ruamel-yaml (Python) project with  sydr-fuzz (Atheris backend) (rus)]] ]
