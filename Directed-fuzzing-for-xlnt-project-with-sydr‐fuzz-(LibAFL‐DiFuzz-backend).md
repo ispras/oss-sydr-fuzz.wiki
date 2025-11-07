@@ -8,9 +8,17 @@ To demonstrate the capabilities of hybrid directed fuzzing with Sydr-Fuzz, we wi
 
 ## Preparing the fuzzing target
 
+The build is performed by `cargo make` command. It automatically compiles all fuzzing targets and make neccessary preprocessing for directed fuzzing.
+
 First, let's prepare the fuzzing target. This concept for directed fuzzing differs slightly from the standard understanding of a fuzzing target. The task of directed fuzzing—to ensure that specified points in the code are reached—requires a common entry point into the program from which these points must be reachable. Usually, the _main_ function is taken as the entry point, since it can be used to reach any point in the program. However, in the case of a library, it is necessary to write a wrapper for one or more of its functions, taking into account the reachability of the target points.
 
-For our example, the _load_ function and the wrapper used in [this guide](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzing-xlnt-project-with-sydr-fuzz-for-fun-and-profit-%28rus%29) will work just fine. We will need a build with the _main_ function, which is reflected in the corresponding [build script](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/directed_target/build_libafl_load.sh).
+We should prepare several files for directed fuzzing:
+* Fuzzing target code
+* Build script for fuzzing target
+* Makefile.toml for build
+* config.toml with target points
+
+For our example, the _load_ function and the wrapper used in [this guide](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzing-xlnt-project-with-sydr-fuzz-for-fun-and-profit-%28rus%29) will work just fine. We will need a build with the _main_ function, which is reflected in the corresponding [build script](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/directed_target/build_libafl_load.sh). The buiild script is an executable file that used by Makefile.toml to compile fuzzing target with different instrumentation (for LibAFL-DiFuzz fuzzing, for Sydr symbolic execution, for Casr crash analysis, for coverage). Hence, the build script should: walk into a project repository directory, cleanup all previous build artifacts, prepare and build fuzzing target. Makefile.toml uses CC/CXX/CFLAGS/CXXFLAGS envs for different instrumentation, so build script shouldn't overwrite them. Examples of different build scripts: [xlnt](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/directed_target/build_libafl_load.sh), [cxxfilt](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/cxxfilt/directed_target/build_libafl_cxxfilt.sh).
 
 In addition to the fuzzing wrapper and build script, hybrid directed fuzzing with LibAFL-DiFuzz requires preparing a special [Makefile.toml](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/directed_target/Makefile.toml). The _directed_target_ subdirectory of the project directory already contains all the necessary files, but Makefile.toml can be generated from a template using the _gen_target.py_ script, specifying the values of arguments specific to the fuzzing target:
 
