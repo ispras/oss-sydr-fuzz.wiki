@@ -20,29 +20,31 @@ We should prepare several files for directed fuzzing:
 
 For our example, the _load_ function and the wrapper used in [this guide](https://github.com/ispras/oss-sydr-fuzz/wiki/Fuzzing-xlnt-project-with-sydr-fuzz-for-fun-and-profit-%28rus%29) will work just fine. We will need a build with the _main_ function, which is reflected in the corresponding [build script](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/directed_target/build_libafl_load.sh). The buiild script is an executable file that used by Makefile.toml to compile fuzzing target with different instrumentation (for LibAFL-DiFuzz fuzzing, for Sydr symbolic execution, for Casr crash analysis, for coverage). Hence, the build script should: walk into a project repository directory, cleanup all previous build artifacts, prepare and build fuzzing target. Makefile.toml uses CC/CXX/CFLAGS/CXXFLAGS envs for different instrumentation, so build script shouldn't overwrite them. Examples of different build scripts: [xlnt](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/directed_target/build_libafl_load.sh), [cxxfilt](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/cxxfilt/directed_target/build_libafl_cxxfilt.sh).
 
-In addition to the fuzzing wrapper and build script, hybrid directed fuzzing with LibAFL-DiFuzz requires preparing a special [Makefile.toml](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/directed_target/Makefile.toml). The _directed_target_ subdirectory of the project directory already contains all the necessary files, but Makefile.toml can be generated from a template using the _gen_target.py_ script, specifying the values of arguments specific to the fuzzing target:
+Special [Makefile.toml](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/xlnt/directed_target/Makefile.toml) allows to build all fuzzing targets automatically and perform required static project prerpocessing for directed fuzzing (CG/CFG graphs and ETS construction). Makefile.toml could be generated from template with _gen_target.py_(`sydr/difuzz/template/gen_target.py`) script, specifying the values of arguments specific to the fuzzing target:
 
 * _-p/--project_: project name
 * _-s/--script_: path to the script for building the fuzzing target
-* _-r/--rep-clone_: bash command for cloning the project repository
-* _-v/--version_: bash command to jump to a specific commit in the project
 * _-t/--target-dir_: path to the directory with the project source code
 * _-m/--main-path_: path to the file with the implementation of the _main_ function relative to _target-dir_ (or absolute path)
 * _-b/--bin-path_: path to the project binary file resulting from the build, relative to _target-dir_
 * _-a/--bin-args_: arguments for running the binary file (with “_@@_” instead of the input file name)
-* _-c/--config-dir_ (optional): directory for configuration files
-* _--mode_: build mode (_debug_/_release_)
-* _--root_: name of the function that is the entry point to the program
+* _-c/--config-dir_ (optional): directory for generated files ("." by default)
+* _-r/--rep-clone_: (optional) bash command for cloning the project repository
+* _-v/--version_: (optional) bash command to jump to a specific commit in the project
+* _--mode_: build mode (_debug_/_release_), release by default
+* _--root_: name of the function that is the entry point to the program (usually main)
 * _-l/--lang_: language of the target program (_c/rust/go_)
 
-For example, to generate Makefile.toml for xlnt, you could run the script with the following command:
+For _xlnt_ project all neccessary files have already built and placed in _directed_target_ subdirectory. But it also could be generated with _gen_target.py_. For example, for xlnt you could run the script with the following command:
 
     $ python3 gen_target.py -p xlnt -s directed_target/build_libafl_load.sh -r "git clone https://github.com/tfussell/xlnt" -v "git checkout 3a279fcaab3432bb851c7976d4591f9505c3462a" \
         -t xlnt -m /opt/StandaloneFuzzTargetMain.c -b build/load_libafl -a "@@" -c . --mode release --root main -l c
 
-The resulting file defines build targets for Sydr symbolic execution (_debug_), LibAFL-DiFuzz fuzzing (_target_), as well as additional build targets for coverage analysis (_coverage_) and crash analysis (_casr_).
+As a result, there will be 3 files in specified by `-c` directory: Makefile.toml, build script, and config.toml. The resulting Makefile.toml defines build targets for Sydr symbolic execution (_debug_), LibAFL-DiFuzz fuzzing (_target_), as well as additional build targets for coverage analysis (_coverage_) and crash analysis (_casr_). It also neccessary to go through all Makefile.toml manually and fix possible errors:
+* check all paths in `[env]`, especially path for LibAFL-DiFuzz tools (`DIFUZZ_DIR`).
+* set required flags for building targets in `[tasks.debug_unix]`, `[tasks.casr_unix]`, `[tasks.coverage_unix]`, and `[tasks.target_unix]`.
 
-When launching the usual hybrid fuzzing for xlnt, several crashes were found — let's take some of them as target points. To do this, we add them as a list to the following configuration file _config.toml_:
+The last step of fuzzing targets preparation is specifying target points. When launching the usual hybrid fuzzing for xlnt, several crashes were found — let's take some of them as target points. To do this, we add them as a list to the following configuration file _config.toml_:
 
 ```toml
 [[target]]
@@ -74,7 +76,11 @@ file = "/xlnt/source/worksheet/worksheet.cpp"
 line = 1086
 ```
 
-Let's move on to building the fuzzing target. All the necessary environment will be installed in a Docker image, which will be built according to the corresponding _Dockerfile_libafl_:
+## Building the fuzzing target
+
+Let's move on to building the fuzzing target. With `OUT_DIR=/ cargo make all` command the one could automatically build _debug_, _target_, _coverage_, and _casr_ targets from _Makefile.toml_. `OUT_DIR` environment variable allows to specify the directory to save built binaries. It   worth mentioning that LibAFL-DiFuzz and coverage targets requires source code patching, that is also done automatically with _insert_forkserver.py_ script at Makefile.toml. Hence, between the `cargo make all` runs, for example at debugging, all changes in source code repository (particularly in `main_path`) should be rolled back manually,
+
+All the necessary environment will be installed in a Docker image, which will be built according to the corresponding _Dockerfile_libafl_:
 
 ```DockerFile
 ARG BASE_IMAGE="sydr/ubuntu22.04-sydr-fuzz"
@@ -111,13 +117,13 @@ RUN cp -r /corpus /save_corpus
 RUN for file in /save_corpus/*; do sed -i '1s/^/\x00\x05/' $file; done
 ```
 
-Please note that to build Docker, you will need the _difuzz.zip_ archive containing the binary files and libraries required for LibAFL-DiFuzz to work. The command `OUT_DIR=/ cargo make all` builds the _debug_, _target_, _coverage_, and _casr_ targets from _Makefile.toml_. Let's build the image using the command:
+Please note that to build Docker, you will need the _sydr.zip_ archive containing the binary files and libraries required for LibAFL-DiFuzz to work. Let's build the image using the command:
 
-    $ sudo docker build --build-arg SYDR_ARCHIVE="difuzz.zip" -t oss-sydr-fuzz-libafl-xlnt -f ./Dockerfile_libafl .
+    $ sudo docker build --build-arg SYDR_ARCHIVE="sydr.zip" -t oss-sydr-fuzz-libafl-xlnt -f ./Dockerfile_libafl .
 
-### Building for LibAFL-DiFuzz
+#### Building for LibAFL-DiFuzz
 
-Building the program directly for the LibAFL-DiFuzz fuzzer is done in several stages. First, a preliminary build is performed with the addition of debug information using the wllvm/wllvm++ compilers. Next, the resulting binary file is statically analyzed using the DiFuzz tool. To run static analysis of the program, you need to specify the path to the _config.toml_ configuration file and to the program binary file obtained as a result of the wllvm/wllvm++ build, as well as arguments specific to the analysis. These steps are described by the _difuzz_ goal in the _Makefile.toml_ file:
+Let's take a closer look at how LibAFL-DiFuzz targets are built in Makefile.toml. Building the program directly for the LibAFL-DiFuzz fuzzer is done in several stages. First, a preliminary build is performed with the addition of debug information using the wllvm/wllvm++ compilers. Next, the resulting binary file is statically analyzed using the DiFuzz tool. To run static analysis of the program, you need to specify the path to the _config.toml_ configuration file and to the program binary file obtained as a result of the `wllvm/wllvm++` build, as well as arguments specific to the analysis. These steps are described by the _difuzz_ goal in the _Makefile.toml_ file:
 
 ```toml
 [tasks.difuzz_unix]
@@ -142,7 +148,7 @@ When running the _difuzz_ target, we will see the following output from the DiFu
 <img width="1245" alt="difuzz1" src="https://github.com/user-attachments/assets/01dbf951-d690-4ee2-a15d-dab7dc1e49a6" />
 <img width="1246" alt="image" src="https://github.com/user-attachments/assets/7e99ac05-86a4-44cc-b13f-3c25fad671a7" />
 
-After the static analysis stage, an auxiliary configuration file _ets.toml_ is created, and the call graph and CFG for the target functions of the program are saved in DOT format along with their dominator trees. The _ets.toml_ file is used when recompiling the program with the libafl_cc/libafl_cxx instrumenting compilers. To build, you need to add a call to the fuzzing initialization function to the _main_ function code using the _insert_forkserver.py_ script, as well as process _ets.toml_ using a special manager _ETS_SHARED_MANAGER_ (provides parallel compilation of modules using shared memory). These actions are described by the _target_ goal:
+After the static analysis stage, an auxiliary configuration file _ets.toml_ is created, and the call graph and CFG for the target functions of the program are saved in DOT format along with their dominator trees. The _ets.toml_ file is used when recompiling the program with the `libafl_cc/libafl_cxx` instrumenting compilers. To build, you need to add a call to the fuzzing initialization function to the _main_ function code using the _insert_forkserver.py_ script, as well as process _ets.toml_ using a special manager _ETS_SHARED_MANAGER_ (provides parallel compilation of modules using shared memory). These actions are described by the _target_ goal:
 
 ```toml
 [tasks.target_unix]
@@ -199,6 +205,14 @@ casr_bin = "/load_casr"
 [cov]
 target = "/load_cov @@"
 ```
+
+There are several `libafl_difuzz` options at arguments field in this configuration file:
+* _-j4_: number of parallel jobs
+* _-l64_: stack size limit (Gb)
+* _-i /corpus_: path to input corpus
+* _-e /ets.toml_: path to ETS built by difuzz.
+
+More info about LibAFL-DiFuzz settings at [docs](https://sydr-fuzz.github.io/docs/config/).
 
 Let's run hybrid directed fuzzing with Sydr-Fuzz for the _load_ wrapper, specifying the path to _load_libafl.toml_:
 
