@@ -165,7 +165,6 @@ path = "/yaml_fuzzer-atheris.py"
 args = "/corpus -dict=yaml.dict -jobs=1000 -workers=4"
 ```
 
-
 And also at [yaml_fuzzer-pyafl.toml](https://github.com/ispras/oss-sydr-fuzz/blob/master/projects/ruamel-yaml/yaml_fuzzer-pyafl.toml):
 
 ```toml
@@ -184,7 +183,7 @@ It's pretty simple.
 
 ## Fuzzing
 
-## Atheris
+### Atheris
 
 I'll use 4 workers for fuzzing till 1000 crashes are found or exit-on-time is triggered. Let's start fuzzing with this command:
 
@@ -235,7 +234,7 @@ Let's minimize corpus first:
 ```
 We've narrowed 8719 files to 913 files, nice!
 
-## python-afl
+### python-afl
 
 Same step for fuzzing with python-afl:
 
