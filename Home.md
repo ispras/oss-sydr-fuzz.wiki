@@ -10,6 +10,7 @@
 * **Java**: Fuzzing json‐sanitizer project with sydr‐fuzz (Jazzer backend) [ [[eng|Fuzzing json‐sanitizer (Java) project with sydr‐fuzz (Jazzer backend)]] ] [ [[rus|Fuzzing json‐sanitizer (Java) project with sydr‐fuzz (Jazzer backend) (rus)]] ]
 * **JavaScript**: Fuzzing fast‐xml‐parser project with sydr‐fuzz (Jazzer.js backend) [ [[eng|Fuzzing fast‐xml‐parser (JavaScript) project with sydr‐fuzz (Jazzer.js backend)]] ] [ [[rus|Fuzzing fast‐xml‐parser (JavaScript) project with sydr‐fuzz (Jazzer.js backend) (rus)]] ]
 * **C#**: Fuzzing YamlDotNet project with sydr‐fuzz (AFL and Sharpfuzz backend) [ [[eng|Fuzzing YamlDotNet (C#) project with sydr‐fuzz (AFL and Sharpfuzz backend) (eng)]] ] [ [[rus|Fuzzing YamlDotNet (C#) project with sydr‐fuzz (AFL and Sharpfuzz backend) (rus)]] ]
+* **LPM-mutator**: Hybrid fuzzing jsoncpp project with Sydr and libfuzzer with libprotobuf-mutator [ [[rus|Гибридный фаззинг проекта jsoncpp с помощью Sydr и libfuzzer с LPM]] ]
 
 ## Directed fuzzing with Sydr-Fuzz
 
